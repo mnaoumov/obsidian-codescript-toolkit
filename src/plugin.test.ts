@@ -71,12 +71,24 @@ vi.mock('./command-handlers/reload-startup-script-command-handler.ts', () => ({
   ReloadStartupScriptCommandHandler: vi.fn()
 }));
 
+vi.mock('./command-handlers/run-editor-code-and-insert-output-command-handler.ts', () => ({
+  RunEditorCodeAndInsertOutputCommandHandler: vi.fn()
+}));
+
+vi.mock('./command-handlers/run-editor-code-command-handler.ts', () => ({
+  RunEditorCodeCommandHandler: vi.fn()
+}));
+
+vi.mock('./editor-code/editor-code-runner.ts', () => ({
+  EditorCodeRunner: vi.fn()
+}));
+
 vi.mock('./command-handlers/run-scratch-script-command-handler.ts', () => ({
   RunScratchScriptCommandHandler: vi.fn()
 }));
 
 vi.mock('./command-handlers/unload-temp-plugins-command-handler.ts', () => ({
-  // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+  // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
   UnloadTempPluginsCommandHandler: vi.fn()
 }));
 
@@ -152,7 +164,7 @@ vi.mock('./vault-scripts/startup-script-trust.ts', () => ({
 }));
 
 vi.mock('./temp-plugins/temporary-plugin-registry.ts', () => ({
-  // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+  // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
   TempPluginRegistryComponent: vi.fn()
 }));
 
@@ -179,7 +191,7 @@ const manifest: PluginManifest = {
 
 describe('Plugin', () => {
   const EXPECTED_ADD_CHILD_COUNT = 11;
-  const EXPECTED_COMMAND_HANDLER_COUNT = 14;
+  const EXPECTED_COMMAND_HANDLER_COUNT = 16;
 
   let app: AppOriginal;
 

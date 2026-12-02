@@ -21,7 +21,7 @@ export class ConsoleWrapper {
   }
 
   public appendToResultEl($arguments: unknown[], method: ConsoleMethod): void {
-    const formattedMessage = $arguments.map((argument) => formatMessage(argument)).join(' ');
+    const formattedMessage = $arguments.map((argument) => formatConsoleArgument(argument)).join(' ');
     this.appendToLog(formattedMessage, method);
   }
 
@@ -64,7 +64,13 @@ export class ConsoleWrapper {
   }
 }
 
-function formatMessage(argument: unknown): string {
+/**
+ * Formats one console argument the way the code button results panel shows it.
+ *
+ * @param argument - The argument passed to a console method.
+ * @returns The formatted text.
+ */
+export function formatConsoleArgument(argument: unknown): string {
   if (typeof argument === 'string') {
     return argument;
   }
