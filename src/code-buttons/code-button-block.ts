@@ -45,16 +45,13 @@ import type { PluginSettingsComponent } from '../settings/plugin-settings-compon
 import type { CodeButtonBlockConfig } from './code-button-block-config.ts';
 import type { CodeButtonContext } from './code-button-context.ts';
 
-import { SequentialBabelPlugin } from '../babel/combine-babel-plugins.ts';
-import { ConvertToCommonJsBabelPlugin } from '../babel/convert-to-common-js-babel-plugin.ts';
-import { ReplaceDynamicImportBabelPlugin } from '../babel/replace-dynamic-import-babel-plugin.ts';
-import { WrapForCodeBlockBabelPlugin } from '../babel/wrap-for-code-block-babel-plugin.ts';
-// eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+// eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
 import { TempPluginRegistryComponent } from '../temp-plugins/temporary-plugin-registry.ts';
 import { SourceVisibility } from './code-button-block-config.ts';
 import { CODE_BUTTON_BLOCK_LANGUAGE } from './code-button-code-highlighter-component.ts';
 import { CodeButtonContextImplComponent } from './code-button-context-impl.ts';
 import { ConsoleWrapper } from './console-wrapper.ts';
+import { makeWrapperScript } from './make-wrapper-script.ts';
 
 interface CodeButtonBlockComponentHandleClickParams {
   readonly buttonIndex: number;
@@ -96,7 +93,7 @@ interface CodeButtonBlockComponentConstructorParams {
   readonly pluginSettingsComponent: PluginSettingsComponent;
   readonly RequireHandlerFactoryComponent: RequireHandlerFactoryComponent;
   readonly resourceLockComponent: null | ResourceLockComponent;
-  // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+  // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
   readonly tempPluginRegistry: TempPluginRegistryComponent;
 }
 
@@ -119,14 +116,6 @@ interface CodeButtonBlockComponentShowButtonMenuParams {
   readonly markdownInfo: CodeBlockMarkdownInformation | null;
 }
 
-interface MakeWrapperScriptParams {
-  readonly shouldAutoOutput: boolean;
-  readonly shouldAutoOutputUndefined: boolean;
-  readonly source: string;
-  readonly sourceFileName: string;
-  readonly sourceFolder: string;
-}
-
 export class CodeButtonBlockComponent extends ComponentEx {
   private readonly app: App;
   private readonly markdownCodeBlockProcessorRegistrar: MarkdownCodeBlockProcessorRegistrar;
@@ -134,7 +123,7 @@ export class CodeButtonBlockComponent extends ComponentEx {
   private readonly pluginSettingsComponent: PluginSettingsComponent;
   private readonly RequireHandlerFactoryComponent: RequireHandlerFactoryComponent;
   private readonly resourceLockComponent: null | ResourceLockComponent;
-  // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+  // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
   private readonly tempPluginRegistry: TempPluginRegistryComponent;
 
   public constructor(params: CodeButtonBlockComponentConstructorParams) {
@@ -145,7 +134,7 @@ export class CodeButtonBlockComponent extends ComponentEx {
     this.pluginNoticeComponent = params.pluginNoticeComponent;
     this.pluginSettingsComponent = params.pluginSettingsComponent;
     this.RequireHandlerFactoryComponent = params.RequireHandlerFactoryComponent;
-    // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+    // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
     this.tempPluginRegistry = params.tempPluginRegistry;
   }
 
@@ -379,7 +368,7 @@ export class CodeButtonBlockComponent extends ComponentEx {
           resourceLockComponent: thisWrapper.value.resourceLockComponent,
           resultEl,
           source: params.source,
-          // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+          // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
           tempPluginRegistry: thisWrapper.value.tempPluginRegistry
         }),
         escapedCaption: escapeForFileName(fullConfig.caption)
@@ -480,31 +469,6 @@ function getBooleanArgument(codeBlockArguments: string[], argumentName: string):
     }
   }
   return null;
-}
-
-function makeWrapperScript(params: MakeWrapperScriptParams): string {
-  const {
-    shouldAutoOutput,
-    shouldAutoOutputUndefined,
-    source,
-    sourceFileName,
-    sourceFolder
-  } = params;
-  const result = new SequentialBabelPlugin([
-    new ConvertToCommonJsBabelPlugin(),
-    new WrapForCodeBlockBabelPlugin({ shouldAutoOutput, shouldAutoOutputUndefined }),
-    new ReplaceDynamicImportBabelPlugin()
-  ]).transform({
-    code: source,
-    filename: sourceFileName,
-    folder: sourceFolder
-  });
-
-  if (result.error) {
-    throw result.error;
-  }
-
-  return result.transformedCode;
 }
 
 function splitCssClasses(cssClasses: string | string[]): string[] {

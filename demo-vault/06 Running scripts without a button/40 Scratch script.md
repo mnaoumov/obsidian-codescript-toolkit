@@ -24,7 +24,7 @@ The **Scratch script path** setting names the note. It is relative to the **Scri
 
 When the note does not exist yet, either command creates it from a template — a heading, one line of prose, and an empty `invoke()` — and opens it. **Run** does not run the empty template; it tells you to write your code first.
 
-Bind both commands to [hotkeys](<./41 Hotkeys.md>) and the round trip is two keystrokes.
+Bind both commands to [hotkeys](<./42 Hotkeys.md>) and the round trip is two keystrokes.
 
 ## Caveats
 

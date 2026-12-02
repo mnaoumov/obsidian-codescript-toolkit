@@ -16,18 +16,21 @@ import { EditScratchScriptCommandHandler } from './command-handlers/edit-scratch
 import { InsertSampleCodeButtonCommandHandler } from './command-handlers/insert-sample-code-button-command-handler.ts';
 import { InvokeScriptChooseCommandHandler } from './command-handlers/invoke-script-choose-command-handler.ts';
 import { ReloadStartupScriptCommandHandler } from './command-handlers/reload-startup-script-command-handler.ts';
+import { RunEditorCodeAndInsertOutputCommandHandler } from './command-handlers/run-editor-code-and-insert-output-command-handler.ts';
+import { RunEditorCodeCommandHandler } from './command-handlers/run-editor-code-command-handler.ts';
 import { RunScratchScriptCommandHandler } from './command-handlers/run-scratch-script-command-handler.ts';
 import { TrustInvocableScriptsFolderCommandHandler } from './command-handlers/trust-invocable-scripts-folder-command-handler.ts';
 import { TrustStartupScriptCommandHandler } from './command-handlers/trust-startup-script-command-handler.ts';
 import { UnloadTempPluginsCommandHandler as UnloadTemporaryPluginsCommandHandler } from './command-handlers/unload-temp-plugins-command-handler.ts';
 import { UntrustInvocableScriptsFolderCommandHandler } from './command-handlers/untrust-invocable-scripts-folder-command-handler.ts';
 import { UntrustStartupScriptCommandHandler } from './command-handlers/untrust-startup-script-command-handler.ts';
+import { EditorCodeRunner } from './editor-code/editor-code-runner.ts';
 import { ProtocolHandlerComponent } from './protocol-handler-component.ts';
 import { RequireHandlerFactoryComponent } from './require-handlers/require-handler-factory.ts';
 import { ScriptFolderWatcherFactoryComponent } from './script-folder-watchers/script-folder-watcher-factory.ts';
 import { PluginSettingsComponent } from './settings/plugin-settings-component.ts';
 import { PluginSettingsTab } from './settings/plugin-settings-tab.ts';
-// eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+// eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
 import { TempPluginRegistryComponent } from './temp-plugins/temporary-plugin-registry.ts';
 import { CodeScriptCodeHighlighterComponent } from './vault-scripts/code-script-code-highlighter-component.ts';
 import { InvocableScriptsFolderTrust } from './vault-scripts/invocable-scripts-folder-trust.ts';
@@ -110,7 +113,7 @@ export class Plugin extends PluginBase {
     // and silently does nothing when it reads the empty default, so a configured startup script never ran.
     await pluginSettingsComponent.loadWithPromises();
 
-    // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+    // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
     const tempPluginRegistry = this.addChild(
       new TempPluginRegistryComponent({
         app: this.app,
@@ -192,6 +195,12 @@ export class Plugin extends PluginBase {
       requireHandlerFactoryComponent: requireHandlerFactory
     });
 
+    const editorCodeRunner = new EditorCodeRunner({
+      app: this.app,
+      pluginNoticeComponent: this.pluginNoticeComponent,
+      requireHandlerFactoryComponent: requireHandlerFactory
+    });
+
     this.addChild(new CodeScriptCodeHighlighterComponent());
     this.addChild(new CodeButtonCodeHighlighterComponent());
 
@@ -234,6 +243,8 @@ export class Plugin extends PluginBase {
         settingTab: pluginSettingsTab
       }),
       new ReloadStartupScriptCommandHandler(startupScriptComponent),
+      new RunEditorCodeAndInsertOutputCommandHandler(editorCodeRunner),
+      new RunEditorCodeCommandHandler(editorCodeRunner),
       new RunScratchScriptCommandHandler(scratchScript),
       new TrustInvocableScriptsFolderCommandHandler({ invocableScriptsFolderTrust, registerInvocableScripts }),
       new TrustStartupScriptCommandHandler({ reloadStartupScript, startupScriptTrust }),

@@ -1,4 +1,4 @@
-// eslint-disable-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+// eslint-disable-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
 import type {
   Plugin as ObsidianPlugin,
   WorkspaceLeaf
@@ -15,11 +15,11 @@ import {
 import type { RegisterTempPluginParams as RegisterTemporaryPluginParams } from '../code-buttons/code-button-context.ts';
 
 interface CodeScriptToolkitModule {
-  // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+  // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
   readonly getTempPlugin: (tempPluginClass: string) => null | ObsidianPlugin;
-  // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+  // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
   readonly registerTempPlugin: (params: RegisterTemporaryPluginParams) => Promise<null | ObsidianPlugin>;
-  // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+  // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
   readonly unregisterTempPlugin: (tempPluginClass: string) => void;
 }
 
@@ -40,7 +40,7 @@ describe('TempPluginRegistry integration', () => {
         const cstModule = await requireAsync('codescript-toolkit');
 
         return {
-          // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+          // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
           hasGetTempPlugin: typeof cstModule['getTempPlugin'] === 'function',
           hasRegister: typeof cstModule['registerTempPlugin'] === 'function',
           hasUnregister: typeof cstModule['unregisterTempPlugin'] === 'function'
@@ -69,7 +69,7 @@ describe('TempPluginRegistry integration', () => {
         };
         Object.defineProperty(TestPlugin, 'name', { value: TEMP_PLUGIN_NAME });
 
-        // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+        // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
         const plugin = await cstModule.registerTempPlugin({ tempPluginClass: TestPlugin });
         const isLoaded = Reflect.get(window, '__tempPluginLoaded') === true;
         const hasPlugin = plugin !== null;
@@ -102,7 +102,7 @@ describe('TempPluginRegistry integration', () => {
 
         const isBeforeRegister = cstModule.getTempPlugin(TEMP_PLUGIN_NAME) !== null;
 
-        // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+        // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
         await cstModule.registerTempPlugin({ tempPluginClass: TestPlugin });
         const isAfterRegister = cstModule.getTempPlugin(TEMP_PLUGIN_NAME) !== null;
 
@@ -155,7 +155,7 @@ describe('TempPluginRegistry integration', () => {
         Object.defineProperty(TestPlugin, 'name', { value: TEMP_PLUGIN_NAME });
 
         const earlierPopout = await openPopout();
-        // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/44 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
+        // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
         await cstModule.registerTempPlugin({ cssText: '.int-test-styled { color: red; }', tempPluginClass: TestPlugin });
         const laterPopout = await openPopout();
 

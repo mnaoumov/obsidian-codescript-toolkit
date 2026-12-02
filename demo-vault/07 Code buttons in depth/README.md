@@ -4,5 +4,5 @@
 
 | Note                                                    | What it covers                                                                    |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [43 Code button config](<./43 Code button config.md>)   | Every option a button takes — caption, auto-run, self-removal, showing its source |
-| [44 Code button context](<./44 Code button context.md>) | The API a running button can call: draw UI, render markdown, edit its own note    |
+| [44 Code button config](<./44 Code button config.md>)   | Every option a button takes — caption, auto-run, self-removal, showing its source |
+| [45 Code button context](<./45 Code button context.md>) | The API a running button can call: draw UI, render markdown, edit its own note    |
