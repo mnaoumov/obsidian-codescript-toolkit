@@ -33,8 +33,8 @@ async function clickButton(caption: string): Promise<ClickButtonResult> {
     async callback({ app, caption: buttonCaption, commandId, intervalMs, lib: { waitUntil }, obsidianModule, timeoutMs }) {
       function block(): HTMLElement | null {
         return [
-          ...app.workspace.getActiveViewOfType(obsidianModule.MarkdownView)?.containerEl
-            .querySelectorAll<HTMLElement>(':scope .block-language-code-button') ?? []
+          ...(app.workspace.getActiveViewOfType(obsidianModule.MarkdownView)?.containerEl
+            .querySelectorAll<HTMLElement>(':scope .block-language-code-button') ?? [])
         ]
           .find((candidate) => candidate.textContent.includes(buttonCaption)) ?? null;
       }

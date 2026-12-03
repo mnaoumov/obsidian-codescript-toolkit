@@ -40,7 +40,7 @@ export abstract class BabelPluginBase<Data = unknown> {
         ],
         presets: ['typescript'],
         sourceMaps: 'inline',
-        ...folder !== undefined && { cwd: folder }
+        ...(folder !== undefined && { cwd: folder })
       });
 
       if (result.code === null || result.code === undefined) {
@@ -92,7 +92,7 @@ export abstract class BabelPluginBase<Data = unknown> {
       post,
       pre,
       visitor,
-      ...inherits !== undefined && { inherits }
+      ...(inherits !== undefined && { inherits })
     };
   }
 

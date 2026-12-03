@@ -6,7 +6,7 @@ The plugin does one thing, in a lot of directions: it lets you **write and run J
 
 > [!WARNING] This vault is a sandbox
 >
-> It is a temporary copy, extracted somewhere under your system's temp folder and cleaned up automatically about a day after you last use it. Running **CodeScript Toolkit: Open demo vault** again makes a *new* copy with the latest plugin version, so anything you wrote in the old one will not be there. Copy anything you want to keep into your own vault.
+> It is a temporary copy, extracted somewhere under your system's temp folder and cleaned up automatically about a day after you last use it. Running `CodeScript Toolkit: Open demo vault` again makes a *new* copy with the latest plugin version, so anything you wrote in the old one will not be there. Copy anything you want to keep into your own vault.
 
 ## Your first thirty seconds
 

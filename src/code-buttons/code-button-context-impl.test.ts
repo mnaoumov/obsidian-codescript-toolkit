@@ -36,7 +36,7 @@ const mockMarkdownRendererRender = vi.fn();
 const mockResourceLockComponent = castTo<ResourceLockComponent>({});
 
 vi.mock('obsidian', async (importOriginal) => ({
-  ...await importOriginal<typeof import('obsidian')>(),
+  ...(await importOriginal<typeof import('obsidian')>()),
   Component: vi.fn(),
   MarkdownRenderer: {
     render: (...$arguments: unknown[]): unknown => mockMarkdownRendererRender(...$arguments)

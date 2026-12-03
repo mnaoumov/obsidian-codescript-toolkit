@@ -35,7 +35,7 @@ export class ConvertToCommonJsBabelPlugin extends BabelPluginBase<TransformCodeT
         ],
         presets: ['typescript'],
         sourceMaps: 'inline',
-        ...folder !== undefined && { cwd: folder }
+        ...(folder !== undefined && { cwd: folder })
       });
 
       return {

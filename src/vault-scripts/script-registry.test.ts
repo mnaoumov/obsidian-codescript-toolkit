@@ -30,7 +30,7 @@ const INVOCABLE_SCRIPTS_FOLDER = 'scripts';
 // the real command-handler infrastructure) are preserved via `importOriginal`. No library logic is
 // reimplemented (printError only logs to console).
 vi.mock('@mnaoumov/typescript-lib/error', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@mnaoumov/typescript-lib/error')>(),
+  ...(await importOriginal<typeof import('@mnaoumov/typescript-lib/error')>()),
   printError: (...$arguments: unknown[]): unknown => (mockPrintError as (...a: unknown[]) => unknown)(...$arguments)
 }));
 

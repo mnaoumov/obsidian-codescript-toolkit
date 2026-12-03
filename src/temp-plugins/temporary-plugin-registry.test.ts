@@ -43,7 +43,7 @@ function getObsidianDocumentHead(): ObsidianDocumentHead {
 // was reported). All other real exports of `@mnaoumov/typescript-lib/error` (e.g. `getStackTrace`, used by
 // the real `invokeAsyncSafely`) are preserved via `importOriginal`. No library logic is reimplemented.
 vi.mock('@mnaoumov/typescript-lib/error', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@mnaoumov/typescript-lib/error')>(),
+  ...(await importOriginal<typeof import('@mnaoumov/typescript-lib/error')>()),
   printError: (...$arguments: unknown[]): unknown => (mockPrintError as (...a: unknown[]) => unknown)(...$arguments)
 }));
 

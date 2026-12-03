@@ -47,7 +47,7 @@ interface RegisteredValidator {
 const mockParseYaml = vi.fn();
 
 vi.mock('obsidian', async (importOriginal) => ({
-  ...await importOriginal<typeof import('obsidian')>(),
+  ...(await importOriginal<typeof import('obsidian')>()),
   parseYaml: (...$arguments: unknown[]): unknown => mockParseYaml(...$arguments)
 }));
 
