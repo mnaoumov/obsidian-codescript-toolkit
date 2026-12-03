@@ -49,7 +49,7 @@ vi.mock('./desktop-require-handler.ts', () => ({
 }));
 
 vi.mock('obsidian', async (importOriginal) => ({
-  ...await importOriginal<typeof import('obsidian')>(),
+  ...(await importOriginal<typeof import('obsidian')>()),
   Platform: {
     isMobile: false
   }

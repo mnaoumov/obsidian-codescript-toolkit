@@ -1,7 +1,10 @@
 import type { ConsoleDebugComponent } from '@mnaoumov/obsidian-lib/components/console-debug-component';
 import type { PackageJson } from '@mnaoumov/typescript-dev-toolkit/npm';
 import type { Code } from 'mdast';
-import type { Promisable } from 'type-fest';
+import type {
+  Except,
+  Promisable
+} from 'type-fest';
 
 import { AllWindowsEventComponent } from '@mnaoumov/obsidian-lib/components/all-windows-event-component';
 import { ComponentEx } from '@mnaoumov/obsidian-lib/components/component-ex';
@@ -281,6 +284,13 @@ const DUMMY_FILE_NAME = 'dummy.md';
 const JS_EXTENSION = '.js';
 const ESM_PACKAGE_TYPE = 'module';
 
+/**
+ * A hand-built module. `NodeJS.Module` requires `parent` but marks it deprecated, so this type redeclares it as the `null` such a module always carries.
+ */
+export interface HandBuiltModule extends Except<NodeJS.Module, 'parent'> {
+  readonly parent: null;
+}
+
 export interface RequireHandler extends ComponentEx {
   readonly clearCache: () => void;
   readonly requireAsync: (id: string, options?: Partial<RequireOptions>) => Promise<unknown>;
@@ -426,6 +436,7 @@ export abstract class RequireHandlerComponentBase extends ComponentEx implements
     const adapter = getDataAdapterEx(this.app);
     this._vaultAbsolutePath = toPosixPath(adapter.basePath);
 
+    // eslint-disable-next-line obsidian-dev-toolkit/prefer-active-window -- The patched `require` is built on the main window's own, which outlives every popout.
     this.originalRequire = window.require;
     this._requireEx = Object.assign(this.require.bind(this), {
       cache: {}
@@ -858,7 +869,7 @@ export abstract class RequireHandlerComponentBase extends ComponentEx implements
       path: '',
       paths: [],
       require: this.requireEx
-    };
+    } satisfies HandBuiltModule;
     if (
       !this.isEmptyModule($module) && (typeof $module === 'object' || typeof $module === 'function') && $module !== null && !('default' in $module)
       && Object.isExtensible($module)

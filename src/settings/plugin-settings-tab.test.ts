@@ -172,7 +172,7 @@ const mockSettingExInstance = {
 };
 
 vi.mock('obsidian', async (importOriginal) => ({
-  ...await importOriginal<typeof import('obsidian')>(),
+  ...(await importOriginal<typeof import('obsidian')>()),
   Events: class {
     private readonly handlers = new Map<string, (() => void)[]>();
 
@@ -193,7 +193,7 @@ vi.mock('obsidian', async (importOriginal) => ({
 }));
 
 vi.mock('@mnaoumov/typescript-lib/async', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@mnaoumov/typescript-lib/async')>(),
+  ...(await importOriginal<typeof import('@mnaoumov/typescript-lib/async')>()),
   convertAsyncToSync: vi.fn(($function: unknown) => $function)
 }));
 

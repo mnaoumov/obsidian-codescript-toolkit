@@ -28,7 +28,7 @@ const mockParseFrontmatter = vi.fn();
 const mockGetFrontmatterSafe = vi.fn();
 
 vi.mock('@mnaoumov/obsidian-lib/file-system', () => ({
-  isMarkdownFile: (...$arguments: unknown[]): unknown => isMarkdownFileMock(...$arguments as [string])
+  isMarkdownFile: (...$arguments: unknown[]): unknown => isMarkdownFileMock(...($arguments as [string]))
 }));
 
 vi.mock('@mnaoumov/obsidian-lib/frontmatter', () => ({

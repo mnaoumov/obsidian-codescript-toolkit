@@ -22,6 +22,7 @@ import {
 
 import type { RequireOptions } from '../types.ts';
 import type {
+  HandBuiltModule,
   RequireFunction,
   RequireHandlerComponentBaseRequireNodeBinaryAsyncParams,
   RequireHandlerConstructorParams
@@ -40,7 +41,7 @@ import {
 } from './require-handler.ts';
 
 vi.mock('@obsidian-typings/obsidian-public-latest/implementations', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@obsidian-typings/obsidian-public-latest/implementations')>(),
+  ...(await importOriginal<typeof import('@obsidian-typings/obsidian-public-latest/implementations')>()),
   getDataAdapterEx: vi.fn().mockReturnValue({ basePath: '/vault' }),
   loadPrism: vi.fn()
 }));
@@ -1302,7 +1303,7 @@ describe('RequireHandlerDesktopComponent', () => {
         paths: [],
         // eslint-disable-next-line no-restricted-syntax -- mock requires double assertion
         require: vi.fn() as unknown as NodeJS.Require
-      };
+      } satisfies HandBuiltModule;
 
       // eslint-disable-next-line no-restricted-syntax -- accessing private member in test
       const result = (handler as unknown as RequirePathAccessor).requirePath('/path/to/file.js', {});
@@ -1334,7 +1335,7 @@ describe('RequireHandlerDesktopComponent', () => {
         paths: [],
         // eslint-disable-next-line no-restricted-syntax -- mock requires double assertion
         require: vi.fn() as unknown as NodeJS.Require
-      };
+      } satisfies HandBuiltModule;
       // eslint-disable-next-line no-restricted-syntax -- accessing protected member in test
       const trackAccessor = handler as unknown as TrackModuleRequesterAccessor;
       trackAccessor.trackModuleRequester({ path: '/path/to/b.js', requesterPath: '/path/to/a.js' });
@@ -2485,7 +2486,7 @@ describe('RequireHandlerDesktopComponent', () => {
         paths: [],
         // eslint-disable-next-line no-restricted-syntax -- mock requires double assertion
         require: vi.fn() as unknown as NodeJS.Require
-      };
+      } satisfies HandBuiltModule;
       handler.getModuleTimestamps().set(MODULE_PATH, CACHED_TIMESTAMP);
 
       const initModuleSpy = vi.spyOn(

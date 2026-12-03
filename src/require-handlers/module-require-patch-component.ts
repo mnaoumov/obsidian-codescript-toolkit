@@ -20,6 +20,7 @@ export class ModuleRequirePatchComponent extends MonkeyAroundComponent {
     const requireHandlerDesktopComponent = this.requireHandlerDesktopComponent;
 
     this.registerFunctionPatch({
+      // eslint-disable-next-line obsidian-dev-toolkit/prefer-active-window -- Obsidian exposes the Node module system on the main window, which outlives every popout.
       $object: getPrototypeOf(window.module),
       functionName: 'require',
       patchHandler: (originalFunction) => {

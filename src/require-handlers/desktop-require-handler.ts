@@ -411,6 +411,7 @@ ${this.getRequireAsyncAdvice(path)}`;
   }
 
   private originalModulePrototypeRequireWrapped(id: string, options: Partial<RequireOptions>): unknown {
+    // eslint-disable-next-line obsidian-dev-toolkit/prefer-active-window -- Obsidian exposes the Node module system on the main window, which outlives every popout.
     const $module = options.parentModule ?? window.module;
     return this.originalModulePrototypeRequire?.call($module, id, options);
   }

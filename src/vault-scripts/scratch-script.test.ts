@@ -24,7 +24,7 @@ const mockPrintError = vi.fn();
 
 // Only `printError` is stubbed, so the test can assert what was reported; every other export stays real.
 vi.mock('@mnaoumov/typescript-lib/error', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@mnaoumov/typescript-lib/error')>(),
+  ...(await importOriginal<typeof import('@mnaoumov/typescript-lib/error')>()),
   printError: (...$arguments: unknown[]): unknown => (mockPrintError as (...a: unknown[]) => unknown)(...$arguments)
 }));
 
