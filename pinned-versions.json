@@ -14,6 +14,13 @@
     "2026-10-16). Add a braces override once a patched release exists."
   ],
   "pins": {
+    "@mnaoumov/typescript-dev-toolkit": {
+      "section": "devDependencies",
+      "why": "@mnaoumov/obsidian-dev-toolkit 13.2.0 depends on @mnaoumov/typescript-dev-toolkit ^11.1.1, so taking 12 or 13 here installs a second copy, and `tsc` then fails in scripts/dev.ts because the two copies' CliTaskResult classes differ (TS2322). 11.1.3 is the newest version that range allows, and is what the toolkit's release preflight asks for.",
+      "check": "node -e \"process.stdout.write(JSON.parse(require('node:fs').readFileSync('node_modules/@mnaoumov/obsidian-dev-toolkit/package.json','utf8')).dependencies['@mnaoumov/typescript-dev-toolkit'])\"",
+      "expect": "^11.1.1",
+      "manualCheck": "When @mnaoumov/obsidian-dev-toolkit admits 12 or later (or moves the package to its peer dependencies), put back a caret range on that major, delete this entry, reinstall, and confirm with `npm ls @mnaoumov/typescript-dev-toolkit` that there is one copy."
+    },
     "@puppeteer/browsers": {
       "section": "overrides",
       "why": "Clears GHSA-jmr9-qjv8-65gv (extract-zip unvalidated symlink path traversal, 8 high advisories) and nothing else. extract-zip is vulnerable at every published version, so there is no patched version to override it to, and the direct dependency cannot be bumped either: obsidian-integration-testing is already latest and pins webdriverio, and even the newest webdriverio still reaches extract-zip through @wdio/utils -> @puppeteer/browsers ^2.x. @puppeteer/browsers@3 replaced extract-zip with modern-tar, so forcing 3.x on @wdio/utils - the only consumer left on 2.x - removes the subtree entirely. It also dedupes: puppeteer-core already brings 3.2.0 into this tree, so the override collapses two copies into one rather than adding anything. The major bump is safe because @wdio/utils imports only install, canDownload, resolveBuildId, detectBrowserPlatform, Browser, ChromeReleaseChannel, computeExecutablePath and the InstallOptions type, all still exported by 3.x with compatible signatures, and both packages are ESM-only. NEVER take the `npm audit fix --force` remedy here: it downgrades obsidian-integration-testing from 10.x to 1.1.2.",
@@ -30,7 +37,7 @@
     },
     "glob": {
       "section": "overrides",
-      "why": "Clears GHSA-3g3m-2fjr-6pw4 (AbortSignal cancellation bypass, glob >=9 <=14.0.1; patched 14.0.2). The latest obsidian-integration-testing pins webdriverio 9.27.0, whose @wdio/config and archiver-utils still require glob ^10.2.2 and ^10.0.0. Both call only the retained sync API (sync/globSync), which glob 14 keeps with its CommonJS build, so 14.0.3 preserves their API. No direct dependency update reaches the fix. NEVER take the `npm audit fix --force` remedy: it proposes downgrading obsidian-integration-testing to 1.1.2. minimatch GHSA-g3hv-75wg-m249 is deliberately NOT overridden: eslint-plugin-import-x imports the makeRe export minimatch 11 removed, and the 3.x/8.x consumers call the removed callable default.",
+      "why": "Clears GHSA-3g3m-2fjr-6pw4 (AbortSignal cancellation bypass, glob >=9 <=14.0.1; patched 14.0.2). The latest obsidian-integration-testing pins webdriverio 9.27.0, whose @wdio/config and archiver-utils still require glob ^10.2.2 and ^10.0.0. Both call only the retained sync API (sync/globSync), which glob 15 keeps with its CommonJS build, so 15.0.0 preserves their API. No direct dependency update reaches the fix. NEVER take the `npm audit fix --force` remedy: it proposes downgrading obsidian-integration-testing to 1.1.2. minimatch GHSA-g3hv-75wg-m249 is deliberately NOT overridden: eslint-plugin-import-x imports the makeRe export minimatch 11 removed, and the 3.x/8.x consumers call the removed callable default.",
       "check": "node -e \"const fs=require('node:fs');for(const p of ['@wdio/config','archiver-utils'])console.log(JSON.parse(fs.readFileSync('node_modules/'+p+'/package.json','utf8')).dependencies.glob)\"",
       "expect": "^10.2.2\n^10.0.0",
       "manualCheck": "Remove the override when both consumers admit >=14.0.2. Re-run npm audit, the project gate and the integration harness glob/archive smoke checks."
@@ -41,13 +48,6 @@
       "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/micromark-extension-math/package.json','utf8')).dependencies.katex)\"",
       "expect": "^0.16.0",
       "manualCheck": "The check reads the range micromark-extension-math declares. When it admits 0.18.2 or later the override and this entry can both go."
-    },
-    "type-fest": {
-      "section": "devDependencies",
-      "why": "Holds type-fest on the 5.x line. obsidian-integration-testing 18.1.0, the latest release, declares the peer type-fest ^5.6.0, so a caret range here floats to type-fest 6 (released 2026-11-16) and npm refuses to resolve the tree. The pin moves once obsidian-integration-testing releases a peer range that admits type-fest 6.",
-      "check": "npm view obsidian-integration-testing@latest peerDependencies.type-fest",
-      "expect": "^5.6.0",
-      "manualCheck": "When obsidian-integration-testing's latest peer range admits type-fest 6, restore the caret range here, drop this entry and re-run the sweep."
     }
   }
 }
