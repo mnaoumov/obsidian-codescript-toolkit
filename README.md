@@ -120,13 +120,11 @@ To install the latest beta release of this plugin (regardless if it is available
 
 ## Debugging
 
-By default, debug messages for this plugin are hidden. Its debug namespace is its plugin id, `fix-require-modules`, not `codescript-toolkit`: the id kept the plugin's old name (see [Rebranding](#rebranding)). To show the messages, run this in the DevTools console:
+By default, debug messages for this plugin (id: `fix-require-modules`) are hidden.
 
-```js
-window.DEBUG.enable('fix-require-modules');
-```
+The id kept the plugin's old name (see [Rebranding](#rebranding)).
 
-The [debugging guide](https://mnaoumov.dev/obsidian-lib/guides/debugging/) explains how to narrow or widen that namespace.
+If you need to enable them, refer to the [documentation](https://mnaoumov.dev/obsidian-lib/guides/debugging/).
 
 ## Rebranding
 
