@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## 15.5.0
+
+This release has 1 new feature, 1 fix and 4 documentation changes. 2 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **editor-code:** run the current line or selection and insert its output
+
+### Fixed
+
+- **code-buttons:** unregister the code-button processor with its component
+
+### Documentation
+
+- shorten the Debugging section and link the debugging guide
+- refresh the See also section with six more similar plugins
+- say the Open demo vault command is desktop-only
+- show Obsidian downloads and minimum Obsidian version in the README badge line
+
 ## 15.4.0
 
 This release has 2 new features and 2 documentation changes. 6 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
