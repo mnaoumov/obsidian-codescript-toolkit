@@ -153,7 +153,7 @@ new Notice(message);
 console.log(message);
 ```
 
-That is the thing to know about raw blocks: in Reading view an invisible one cannot be clicked, read or deleted, because there is nothing on the page to aim at. Switch to Editing view — `Ctrl` + `E`, or `Cmd` + `E` on macOS — and the ` ```code-button ` block is there in the markdown, where you can edit it or remove it.
+That is the thing to know about raw blocks: in Reading view an invisible one cannot be clicked, read or deleted, because there is nothing on the page to aim at. Switch to Editing view — `Ctrl + E`, or `Cmd + E` on macOS — and the ` ```code-button ` block is there in the markdown, where you can edit it or remove it.
 
 ## Buttons with less noise
 
