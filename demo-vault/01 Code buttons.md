@@ -12,7 +12,7 @@ new Notice('Hello from a code button');
 'the last expression is shown in the results panel below';
 ```
 
-![Code Button](./_assets/attachments/code-button.png)
+![Code Button](./attachments/code-button.png)
 
 ## The `</>` toggle beside the button
 

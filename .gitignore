@@ -30,3 +30,16 @@ dist
 /coverage/
 
 /demo-vault/.obsidian/plugins
+
+# Astro documentation site, generated from the demo vault by `npm run docs:build`
+.astro
+docs/dist
+docs/src/content/docs/index.md
+docs/src/content/docs/guides
+docs/src/content/docs/vault
+docs/src/generated-sidebar.json
+docs/public/vault-files
+docs/public/og
+
+# Demo film recordings (PNG frames); the encoded films in images/films are committed
+demo-films
