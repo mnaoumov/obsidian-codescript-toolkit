@@ -76,7 +76,11 @@
     "WASI",
     "wdio",
     "Wikilink",
-    "Wikilinks"
+    "Wikilinks",
+    "dprint",
+    "edgedriver",
+    "esbuild",
+    "geckodriver"
   ],
   "ignoreWords": [],
   "import": [],
