@@ -4,7 +4,7 @@ import { defineEslintConfigs } from '@mnaoumov/obsidian-dev-toolkit/linters/esli
 import { defineConfig } from 'eslint/config';
 
 export const configs: Linter.Config[] = defineEslintConfigs({
-  customConfigs(context) {
+  customConfigs() {
     return defineConfig([
       {
         // The illustrative scripts show unusual module and `require` styles on purpose, so they are linted for markdown and spelling only.
@@ -19,13 +19,6 @@ export const configs: Linter.Config[] = defineEslintConfigs({
               brands: ['docs']
             }
           ]
-        }
-      },
-      {
-        // Scoped to the files the toolkit's own rules apply to: the rule's plugin is registered only there.
-        files: context.allFiles(),
-        rules: {
-          'typescript-dev-toolkit/no-undefined-return-type': 'error'
         }
       },
       {
