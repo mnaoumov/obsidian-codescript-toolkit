@@ -38,6 +38,12 @@ Hence: any heading that something links to is written kebab-case (`## Migrate-to
 
 `MD060` aligns on **display width**, and the `✅` / `❌` in every platform table are two columns wide while a naive `.Length` says one. A script that re-pads tables must use a display-width function, or every table in the vault comes out one column short.
 
+## The documentation site is the demo vault
+
+`https://mnaoumov.dev/obsidian-codescript-toolkit/` is built from `demo-vault/` by `npm run docs:build` (`buildPluginDocsSite` from `@mnaoumov/obsidian-dev-toolkit/docs-site/plugin-docs-site`, configured in `scripts/docs-site-config.ts`), and deployed by `.github/workflows/build-pages.yml` on each release or a dispatch on `main`. A numbered vault-root note becomes `guides/<slug>/` with its number dropped (`02 Core functions.md` is `guides/core-functions/`), `00 Start.md` is the home page, `README.md` is `guides/demo-vault/`, and a note in a group folder is a page under `vault/<folder slug>/<note slug>/` (`06 Running scripts without a button/37 Invocable scripts.md` is `vault/running-scripts-without-a-button/invocable-scripts/`). Renaming a note or a group folder therefore moves its URL, which the README links to. The generated pages under `docs/src/content/docs/` are gitignored.
+
+**The site never publishes anything under `_assets/`**: the generator skips that folder, so an image a note embeds lives in `demo-vault/attachments/` instead, and a link to an `_assets/` fixture renders as plain text there. `codeBlockLanguages` maps the other plugins' block languages (`dataviewjs`, `datacorejs`, `js-engine` and the like) to the language they hold, so the site highlights them. The `docs/*.md` redirect stubs sit outside `docs/src` and are not on the site.
+
 ## The bundled libraries vault scripts can require
 
 `src/special-modules/library-modules.ts` serves two libraries to vault scripts as special modules: `@mnaoumov/obsidian-lib` and `@mnaoumov/typescript-lib`. Each one is registered under its root name, under every non-wildcard export path, and under each export of those, read off its own `package.json` `exports`. A vault has no `node_modules`, so this is the only way a script gets them.
