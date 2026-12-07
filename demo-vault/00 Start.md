@@ -44,6 +44,13 @@ Each folder below opens with a note of its own listing what is inside, so the Fi
 | [07 Code buttons in depth](<./07 Code buttons in depth/README.md>)                       | Every button option, and the API a running button can call                        |
 | [08 Working with other plugins](<./08 Working with other plugins/README.md>)             | Two-way integration with `Dataview`, `Datacore`, `Templater`, `QuickAdd` and more |
 
+## Requirements
+
+On mobile, the plugin runs on the device's own web engine, and it needs a modern one:
+
+- **iOS / iPadOS 16.4 or later.** Older versions cannot even load the plugin: it fails to enable with `Plugin failure: fix-require-modules`. Devices that cannot update past iOS 15, such as the iPad mini 4, are not supported.
+- **Android: an up-to-date [Android System WebView](https://play.google.com/store/apps/details?id=com.google.android.webview)** (version 97 or later). If the plugin fails to enable on Android, update that app first.
+
 ## Tips
 
 If you plan to write more than a handful of scripts, keep them in a [dot folder](https://en.wikipedia.org/wiki/Hidden_file_and_hidden_directory#Unix_and_Unix-like_environments) such as `.scripts`. Obsidian does not track changes inside dot folders, so it will not re-index a `node_modules` tree every time you touch a file.
