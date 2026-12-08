@@ -20,7 +20,16 @@ Run JavaScript and TypeScript from code buttons in notes, commands, hotkeys and 
 ## Quick start
 
 1. Install the plugin from [the official Community Plugins repository](https://community.obsidian.md/plugins/fix-require-modules) and enable it.
-2. Put a ` ```code-button ` block holding `app.vault.getName()` in a note, switch to Reading view, and click **Run**.
+2. Paste this block into a note, switch to Reading view, and click **Count my notes**. The script's last expression appears under the button.
+
+   ````markdown
+   ```code-button
+   ---
+   caption: Count my notes
+   ---
+   `This vault has ${app.vault.getMarkdownFiles().length} notes`;
+   ```
+   ````
 
 The documentation is an interactive demo vault, with a button beside every example that runs it for real. You can open it by:
 
