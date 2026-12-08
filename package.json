@@ -1,7 +1,7 @@
 {
   "name": "fix-require-modules",
   "version": "15.5.0",
-  "description": "Allows to do a lot of things with JavaScript/TypeScript scripts from inside the Obsidian itself.",
+  "description": "Run JavaScript and TypeScript from code buttons in notes, commands, hotkeys and startup scripts, and require vault modules, npm packages and Node built-ins.",
   "keywords": [],
   "homepage": "https://mnaoumov.dev/obsidian-codescript-toolkit/",
   "bugs": "https://github.com/mnaoumov/obsidian-codescript-toolkit/issues",

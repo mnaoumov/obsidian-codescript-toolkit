@@ -3,7 +3,7 @@
   "name": "CodeScript Toolkit",
   "version": "15.5.0",
   "minAppVersion": "1.15.1",
-  "description": "Allows to do a lot of things with JavaScript/TypeScript scripts from inside the app.",
+  "description": "Run JavaScript and TypeScript from code buttons in notes, commands, hotkeys and startup scripts, and require vault modules, npm packages and Node built-ins.",
   "author": "mnaoumov",
   "authorUrl": "https://github.com/mnaoumov/",
   "isDesktopOnly": false,
