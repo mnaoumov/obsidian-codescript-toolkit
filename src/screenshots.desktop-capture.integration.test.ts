@@ -61,6 +61,7 @@ const MODULE_NOTE_PATH = 'Screenshots/Greeting.md';
 const MODULE_PATH = 'Screenshots/greeting.ts';
 
 const SCRIPTS_FOLDER = 'Scripts';
+const STARTUP_SCRIPT_PATH = `${SCRIPTS_FOLDER}/Warm up.ts`;
 
 /**
  * A fragment of the text the first button prints, used to assert the run
@@ -89,6 +90,25 @@ afterAll(async () => {
 beforeAll(async () => {
   const vault = getTemporaryVault();
 
+  // Trusts the scripts folder and the startup script BEFORE the staged
+  // `data.json` reaches the vault. The running plugin picks that settings change
+  // up on its own, and an untrusted folder then opens the trust prompt at once.
+  // A prompt that opened there stays on top of every frame, even after the trust
+  // is saved, which is what all five frames showed on 2026-12-08.
+  await evalInObsidian({
+    callback({ app, scriptsFolder, startupScriptPath, startupTrustKey, trustKey }): void {
+      app.saveLocalStorage(trustKey, [scriptsFolder]);
+      app.saveLocalStorage(startupTrustKey, [startupScriptPath]);
+    },
+    input: {
+      scriptsFolder: SCRIPTS_FOLDER,
+      startupScriptPath: STARTUP_SCRIPT_PATH,
+      startupTrustKey: TRUSTED_STARTUP_SCRIPTS_KEY,
+      trustKey: TRUSTED_INVOCABLE_SCRIPTS_FOLDER_KEY
+    },
+    vaultPath: vaultPath()
+  });
+
   vault.populate({
     // Points the plugin at the staged scripts folder, so shots 4 and 5 have
     // something real to show. Written before the reload below, which is what
@@ -96,19 +116,19 @@ beforeAll(async () => {
     [`.obsidian/plugins/${PLUGIN_ID}/data.json`]: JSON.stringify({
       invocableScriptsFolder: SCRIPTS_FOLDER,
       modulesRoot: '',
-      startupScriptPath: `${SCRIPTS_FOLDER}/Warm up.ts`
+      startupScriptPath: STARTUP_SCRIPT_PATH
     }),
     [`${SCRIPTS_FOLDER}/Count words.ts`]: 'export function invoke(): void {\n  console.log(app.workspace.getActiveFile()?.basename);\n}\n',
     [`${SCRIPTS_FOLDER}/Insert date.ts`]: 'export function invoke(): void {\n  console.log(new Date().toISOString());\n}\n',
     // `buildInvokeCommand` is how a script asks for its own hotkey — the palette
     // then shows the chip, which is the point of shot 4.
     [`${SCRIPTS_FOLDER}/Rebuild reading queue.ts`]: 'export function buildInvokeCommand(): unknown {\n  return {\n    callback: (): void => {\n      console.log(\'Rebuilt.\');\n    },\n    hotkeys: [{ key: \'F9\', modifiers: [\'Ctrl\', \'Shift\'] }]\n  };\n}\n',
-    [`${SCRIPTS_FOLDER}/Warm up.ts`]: 'export function invoke(): void {\n  console.log(\'Ready.\');\n}\n',
     [MODULE_NOTE_PATH]: buildModuleNote(),
     [MODULE_PATH]: buildModule(),
     'Projects/Alpha.md': '# Alpha\n',
     'Projects/Beta.md': '# Beta\n',
     'Reading list.md': '# Reading list\n',
+    [STARTUP_SCRIPT_PATH]: 'export function invoke(): void {\n  console.log(\'Ready.\');\n}\n',
     [SUBJECT_NOTE_PATH]: buildSubjectNote()
   });
   await vault.syncToDevice();
@@ -150,14 +170,8 @@ beforeAll(async () => {
   // reload that has to compile the staged scripts can eat most of that on its
   // own. Folded into the closure above, the whole setup times out.
   await evalInObsidian({
-    async callback({ app, lib: { waitUntil }, pluginId, scriptsFolder, startupScriptPath, startupTrustKey, trustKey }) {
+    async callback({ app, lib: { waitUntil }, pluginId }) {
       const SCRIPT_REGISTRATION_TIMEOUT_IN_MILLISECONDS = 20_000;
-
-      // Nothing in an untrusted folder is registered, and the trust prompt
-      // would sit in every frame, so trust the folder before the reload.
-      app.saveLocalStorage(trustKey, scriptsFolder);
-      // The same goes for the startup script, whose prompt would sit in every frame too.
-      app.saveLocalStorage(startupTrustKey, [startupScriptPath]);
 
       // The plugin reads the settings and scans the scripts folder on load, so
       // the staged `data.json` only takes effect after a reload.
@@ -170,13 +184,7 @@ beforeAll(async () => {
         timeoutInMilliseconds: SCRIPT_REGISTRATION_TIMEOUT_IN_MILLISECONDS
       });
     },
-    input: {
-      pluginId: PLUGIN_ID,
-      scriptsFolder: SCRIPTS_FOLDER,
-      startupScriptPath: `${SCRIPTS_FOLDER}/Warm up.ts`,
-      startupTrustKey: TRUSTED_STARTUP_SCRIPTS_KEY,
-      trustKey: TRUSTED_INVOCABLE_SCRIPTS_FOLDER_KEY
-    },
+    input: { pluginId: PLUGIN_ID },
     vaultPath: vaultPath()
   });
 });
