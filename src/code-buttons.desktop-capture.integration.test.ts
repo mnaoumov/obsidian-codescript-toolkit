@@ -34,6 +34,7 @@ import {
 } from 'obsidian-integration-testing';
 import { getTemporaryVault } from 'obsidian-integration-testing/vitest-global-setup-plugin';
 import {
+  afterAll,
   beforeAll,
   describe,
   expect,
@@ -61,6 +62,16 @@ const SETTLE_DELAY_IN_MILLISECONDS = 900;
 
 const WAIT_TIMEOUT_IN_MILLISECONDS = 60_000;
 
+afterAll(async () => {
+  // Puts back the vault config the setup overrode with `useVaultConfig`.
+  await evalInObsidian({
+    async callback({ lib: { getVaultConfigOverride } }): Promise<void> {
+      await getVaultConfigOverride()?.restore();
+    },
+    vaultPath: vaultPath()
+  });
+});
+
 beforeAll(async () => {
   const vault = getTemporaryVault();
 
@@ -79,13 +90,13 @@ beforeAll(async () => {
     poll({ app, notePath }): boolean {
       return app.vault.getFileByPath(notePath) !== null;
     },
-    start({ app }): void {
+    async start({ app, lib: { useVaultConfig } }): Promise<void> {
       // The note is the subject, so both sidebars give the frame to it.
       app.workspace.leftSplit.collapse();
       (app.workspace.rightSplit as WorkspaceSidedock).setSize(0);
       app.workspace.rightSplit.collapse();
       // The note's own heading names it; the inline title would only repeat it.
-      app.vault.setConfig('showInlineTitle', false);
+      await useVaultConfig({ values: { showInlineTitle: false } });
       app.updateInlineTitleDisplay();
     },
     timeoutInMilliseconds: WAIT_TIMEOUT_IN_MILLISECONDS,
