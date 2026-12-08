@@ -46,6 +46,7 @@ import {
 } from 'obsidian-integration-testing';
 import { getTemporaryVault } from 'obsidian-integration-testing/vitest-global-setup-plugin';
 import {
+  afterAll,
   beforeAll,
   describe,
   expect,
@@ -124,6 +125,16 @@ const PALETTE_INPUT_SELECTOR = '.prompt input';
 
 let deviceId = '';
 
+afterAll(async () => {
+  // Puts back the vault config the setup overrode with `useVaultConfig`.
+  await evalInObsidian({
+    async callback({ lib: { getVaultConfigOverride } }): Promise<void> {
+      await getVaultConfigOverride()?.restore();
+    },
+    vaultPath: vaultPath()
+  });
+});
+
 beforeAll(async () => {
   deviceId = await resolveEmulatorDeviceId({ avdName: AVD_NAME });
 
@@ -149,7 +160,7 @@ beforeAll(async () => {
   await vault.syncToDevice();
 
   setupDiagnostics = await evalInObsidian({
-    async callback({ app, fontSizeInPixels, lib: { waitUntil }, pluginId, subjectNotePath }) {
+    async callback({ app, fontSizeInPixels, lib: { useVaultConfig, waitUntil }, pluginId, subjectNotePath }) {
       // A closure runs inside ONE Appium `execute/sync` call, which WebDriver
       // caps around 30s. A longer wait in here dies as an opaque `script
       // timeout` rather than a readable failure, so keep every wait under it.
@@ -181,11 +192,10 @@ beforeAll(async () => {
         timeoutInMilliseconds: SETTLE_TIMEOUT_IN_MILLISECONDS
       });
 
-      app.vault.setConfig('baseFontSize', fontSizeInPixels);
+      // The phone font size, and no inline title: each note opens with its own
+      // `# H1`, so the inline title doubles it.
+      await useVaultConfig({ values: { baseFontSize: fontSizeInPixels, showInlineTitle: false } });
       app.updateFontSize();
-
-      // Each note opens with its own `# H1`, so the inline title doubles it.
-      app.vault.setConfig('showInlineTitle', false);
       app.updateInlineTitleDisplay();
 
       await sleep(SETTLE_DELAY_IN_MILLISECONDS);

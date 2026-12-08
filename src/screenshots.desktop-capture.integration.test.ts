@@ -40,6 +40,7 @@ import {
 } from 'obsidian-integration-testing';
 import { getTemporaryVault } from 'obsidian-integration-testing/vitest-global-setup-plugin';
 import {
+  afterAll,
   beforeAll,
   describe,
   expect,
@@ -75,6 +76,16 @@ const EXPECTED_MODULE_FRAGMENT = 'a TypeScript module';
 
 const IMAGES_DIRECTORY = join(process.cwd(), 'images', 'screenshots');
 
+afterAll(async () => {
+  // Puts back the vault config the setup overrode with `useVaultConfig`.
+  await evalInObsidian({
+    async callback({ lib: { getVaultConfigOverride } }): Promise<void> {
+      await getVaultConfigOverride()?.restore();
+    },
+    vaultPath: vaultPath()
+  });
+});
+
 beforeAll(async () => {
   const vault = getTemporaryVault();
 
@@ -109,7 +120,7 @@ beforeAll(async () => {
   await applyObsidianTheme({ theme: 'dark', vaultPath: vaultPath() });
 
   await evalInObsidian({
-    async callback({ app, lib: { waitUntil }, subjectNotePath }) {
+    async callback({ app, lib: { useVaultConfig, waitUntil }, subjectNotePath }) {
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 20_000;
       const SETTLE_DELAY_IN_MILLISECONDS = 1000;
 
@@ -125,7 +136,7 @@ beforeAll(async () => {
       (app.workspace.rightSplit as WorkspaceSidedock).setSize(0);
       app.workspace.rightSplit.collapse();
 
-      app.vault.setConfig('showInlineTitle', false);
+      await useVaultConfig({ values: { showInlineTitle: false } });
       app.updateInlineTitleDisplay();
 
       await sleep(SETTLE_DELAY_IN_MILLISECONDS);
