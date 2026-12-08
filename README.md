@@ -8,72 +8,85 @@ Run JavaScript and TypeScript from code buttons in notes, commands, hotkeys and 
 
 <!-- markdownlint-disable MD033 -->
 
-<a href="https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/images/screenshots/screenshot-desktop-1.png"><img src="images/screenshots/screenshot-desktop-1.png" alt="Runnable JavaScript and TypeScript, right in the note" width="600"></a>
-
-<details>
-<summary>More screenshots</summary>
-
-<div>
-<a href="https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="Click it and the result appears underneath" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="Written as a fenced block, versioned with the note" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/images/screenshots/screenshot-desktop-4.png"><img src="images/screenshots/screenshot-desktop-4.png" alt="Every script in your folder becomes a command, hotkey and all" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/images/screenshots/screenshot-desktop-5.png"><img src="images/screenshots/screenshot-desktop-5.png" alt="A note can import a TypeScript module living in your vault" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/images/screenshots/screenshot-mobile-1.png"><img src="images/screenshots/screenshot-mobile-1.png" alt="Runnable JavaScript and TypeScript, on your phone" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/images/screenshots/screenshot-mobile-2.png"><img src="images/screenshots/screenshot-mobile-2.png" alt="Tap it and the result appears underneath" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/images/screenshots/screenshot-mobile-3.png"><img src="images/screenshots/screenshot-mobile-3.png" alt="Written as a fenced block, versioned with the note" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/images/screenshots/screenshot-mobile-4.png"><img src="images/screenshots/screenshot-mobile-4.png" alt="Every script in your folder becomes a command" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/images/screenshots/screenshot-mobile-5.png"><img src="images/screenshots/screenshot-mobile-5.png" alt="A note can import a TypeScript module living in your vault" width="270"></a>
-</div>
-
-</details>
+<a href="https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/images/films/code-buttons.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/mnaoumov/obsidian-codescript-toolkit/HEAD/images/films/code-buttons.png"><img src="images/films/code-buttons.gif" alt="Clicking two code buttons in a note, one JavaScript and one TypeScript, shows each script's result under its button" width="600"></picture></a>
 
 <!-- markdownlint-enable MD033 -->
 
-## Demo vault
+- Runnable JavaScript and TypeScript buttons, written as code blocks right in your notes.
+- `require()` for vault modules, `npm` packages, JSON, `WebAssembly` and URLs, on desktop and mobile.
+- Every script in your scripts folder becomes a command, with its own hotkey.
+- One helper module shared by `Dataview`, `Templater`, `QuickAdd` and your other scripting plugins.
 
-**The documentation is an interactive demo vault.** Every feature has a note that explains what it does and why you would want it, followed by a button that runs it for real — so you can read the explanation and execute the example in the same place.
+## Quick start
 
-**[Start reading here](<./demo-vault/00 Start.md>)** — it is plain markdown, so it works on `GitHub` with nothing installed.
+1. Install the plugin from [the official Community Plugins repository](https://community.obsidian.md/plugins/fix-require-modules) and enable it.
+2. Put a ` ```code-button ` block holding `app.vault.getName()` in a note, switch to Reading view, and click **Run**.
 
-A copy of the vault ships with every release. You can access it via any of the following:
+The documentation is an interactive demo vault, with a button beside every example that runs it for real. You can open it by:
 
-1. Running the `CodeScript Toolkit: Open demo vault` command, on desktop. The command is not available on mobile, so use the next option there.
-2. Downloading `fix-require-modules-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-codescript-toolkit/releases). It unzips into a single `fix-require-modules-demo-vault-<version>` folder.
-3. Browsing its source in [`demo-vault/`](./demo-vault/README.md) in this repository.
+1. [Browsing it online](https://mnaoumov.dev/obsidian-codescript-toolkit/), with nothing installed.
+2. Running the `CodeScript Toolkit: Open demo vault` command, on desktop.
+3. Downloading `fix-require-modules-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-codescript-toolkit/releases).
 
-If you are not sure where to start, three notes cover most of it: [Core functions](<./demo-vault/02 Core functions.md>) (which of `require()` / `requireAsync()` / `requireAsyncWrapper()` to use), [Code buttons](<./demo-vault/01 Code buttons.md>) (runnable snippets inside a note), and [Invocable scripts](<./demo-vault/06 Running scripts without a button/37 Invocable scripts.md>) (turning a script into an Obsidian command).
+## Feature tour
 
-## What it does
+### Code buttons
 
-- Loads CJS/ES modules, TypeScript, JSON, `npm` packages, Node built-ins, `WebAssembly`, ASAR archives and URLs with `require()` — or `await requireAsync()`, which also works on mobile.
-- Runs your scripts from a note, an Obsidian command, a hotkey, a startup script, or an `obsidian://` URL.
-- Lets you prototype a plugin, and explore the Obsidian API — public and internal — at runtime.
-- Enriches scripting capabilities of [DevTools console](https://developer.chrome.com/docs/devtools/console).
-- Enriches the scripting plugins you already use:
-  - [`CustomJS`](https://community.obsidian.md/plugins/customjs)
-  - [`Datacore`](https://blacksmithgu.github.io/datacore/code-views)
-  - [`Dataview`](https://blacksmithgu.github.io/obsidian-dataview/api/intro/)
-  - [`JS Engine`](https://www.moritzjung.dev/obsidian-js-engine-plugin-docs/)
-  - [`Modules`](https://community.obsidian.md/plugins/modules)
-  - [`QuickAdd`](https://quickadd.obsidian.guide/)
-  - [`Templater`](https://silentvoid13.github.io/Templater/)
-  - `My favorite scripting plugin not listed above` — most likely, this plugin can enrich it too.
+A ` ```code-button ` block turns its JavaScript or TypeScript into a button in Reading view, and its output appears under it. The script lives in the note that explains it, so it is versioned and synced with the note. A button can have a caption, run on its own when the note opens, or show its source beside it.
 
-## Use cases
+<!-- markdownlint-disable MD033 -->
 
-- **A button in a note that does a job.** Put a ` ```code-button ` block in your daily note template that moves finished tasks, renames attachments or fills in a property, and click it when you need it. See [Code buttons](<./demo-vault/01 Code buttons.md>).
-- **A script you run from the command palette or a hotkey.** Every script in your scripts folder becomes a command, so a one-off chore becomes a hotkey without writing a plugin. See [Invocable scripts](<./demo-vault/06 Running scripts without a button/37 Invocable scripts.md>) and [Hotkeys](<./demo-vault/06 Running scripts without a button/42 Hotkeys.md>).
-- **A scratch script for the job you will do once.** One note holds a throwaway script you rewrite for whatever comes up, and the `Run scratch script` command runs it without opening the note. See [Scratch script](<./demo-vault/06 Running scripts without a button/40 Scratch script.md>).
-- **A one-line experiment right in the note.** Put the cursor on a line of JavaScript, or select a few, and the `Run current line or selection and insert its output` command runs it and writes the result below, with the same `require()` and `app` a code button gets. See [Run code under the cursor](<./demo-vault/06 Running scripts without a button/41 Run code under the cursor.md>).
-- **One helper module shared by every scripting plugin.** Write a function once, in TypeScript if you like, and `require()` it from `Dataview`, `Templater`, `QuickAdd` or `CustomJS`, instead of pasting a copy into each. See [Working with other plugins](<./demo-vault/08 Working with other plugins/README.md>).
-- **Using an `npm` package in the vault**, such as a date library or a parser. See [NPM modules](<./demo-vault/03 Modules you did not write/25 NPM modules.md>).
-- **Trying out the Obsidian API, or a plugin idea, before building anything.** The DevTools console gets the same `require()` as a button. If your scripts folder holds `helpers.ts`, open the console (`Ctrl/Command + Shift + I`) and run:
+<a href="https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="Written as a fenced block, versioned with the note" width="600"></a>
 
-  ```js
-  require('/helpers.ts').summarize(app.workspace.getActiveFile());
-  ```
+<!-- markdownlint-enable MD033 -->
 
-  The leading `/` means the scripts folder. See [DevTools Console](<./demo-vault/03 DevTools Console.md>).
+More: [Code buttons](https://mnaoumov.dev/obsidian-codescript-toolkit/guides/code-buttons/)
+
+### Modules
+
+`require()` and `await requireAsync()` load CommonJS and ES modules, TypeScript, JSON, Markdown, `npm` packages, Node built-ins, `WebAssembly` and URLs. Paths can be relative to the note, to the vault root or to your scripts folder, and `requireAsync()` works on mobile too.
+
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/images/screenshots/screenshot-desktop-5.png"><img src="images/screenshots/screenshot-desktop-5.png" alt="A note can import a TypeScript module living in your vault" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
+
+More: [Core functions](https://mnaoumov.dev/obsidian-codescript-toolkit/guides/core-functions/)
+
+### Scripts as commands
+
+Every script in your scripts folder becomes an Obsidian command, so a chore you repeat gets a hotkey without writing a plugin. A startup script runs when Obsidian opens, a scratch script runs a throwaway job, and an `obsidian://` URL runs a script from outside Obsidian. For a one-line experiment, the `CodeScript Toolkit: Run current line or selection and insert its output` command runs the JavaScript under the cursor and writes its result below it ([Run code under the cursor](https://mnaoumov.dev/obsidian-codescript-toolkit/vault/running-scripts-without-a-button/run-code-under-the-cursor/)).
+
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/images/screenshots/screenshot-desktop-4.png"><img src="images/screenshots/screenshot-desktop-4.png" alt="Every script in your folder becomes a command, hotkey and all" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
+
+More: [Invocable scripts](https://mnaoumov.dev/obsidian-codescript-toolkit/vault/running-scripts-without-a-button/invocable-scripts/)
+
+### DevTools console
+
+The DevTools console gets the same `require()` as a button, so you can try the Obsidian API, public and internal, or a plugin idea before building anything. A leading `/` loads from your scripts folder, as in `require('/helpers.ts')`.
+
+More: [DevTools console](https://mnaoumov.dev/obsidian-codescript-toolkit/guides/devtools-console/)
+
+### Working with other plugins
+
+Write a helper once, in TypeScript if you like, and `require()` it from `CustomJS`, `Datacore`, `Dataview`, `JS Engine`, `Modules`, `QuickAdd` or `Templater`, instead of pasting a copy into each.
+
+More: [Working with other plugins](https://mnaoumov.dev/obsidian-codescript-toolkit/vault/working-with-other-plugins/readme/)
+
+## Documentation
+
+- [Documentation](https://mnaoumov.dev/obsidian-codescript-toolkit/): the demo vault as a website, one page per feature.
+- [Requirements](https://mnaoumov.dev/obsidian-codescript-toolkit/#requirements): the iOS and Android versions the plugin needs on mobile.
+- [Where your code lives](https://mnaoumov.dev/obsidian-codescript-toolkit/vault/where-your-code-lives/readme/), [What you can load](https://mnaoumov.dev/obsidian-codescript-toolkit/vault/what-you-can-load/readme/), [Modules you did not write](https://mnaoumov.dev/obsidian-codescript-toolkit/vault/modules-you-did-not-write/readme/), [Loading from somewhere else](https://mnaoumov.dev/obsidian-codescript-toolkit/vault/loading-from-somewhere-else/readme/), [Behavior and performance](https://mnaoumov.dev/obsidian-codescript-toolkit/vault/behavior-and-performance/readme/), [Running scripts without a button](https://mnaoumov.dev/obsidian-codescript-toolkit/vault/running-scripts-without-a-button/readme/) and [Code buttons in depth](https://mnaoumov.dev/obsidian-codescript-toolkit/vault/code-buttons-in-depth/readme/): the rest of the guide, folder by folder.
+- [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/): debug messages for this plugin (id: `fix-require-modules`) are hidden by default.
+- [Changelog](https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/CHANGELOG.md)
+- [Contributing](https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/HEAD/CONTRIBUTING.md)
+- [Beta versions](https://github.com/mnaoumov/obsidian-codescript-toolkit/releases): install the latest beta with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-codescript-toolkit).
 
 ## See also
 
@@ -99,33 +112,6 @@ If you are not sure where to start, three notes cover most of it: [Core function
 
 Last searched for similar plugins on 2026-11-27.
 
-## Installation
-
-The plugin is available in [the official Community Plugins repository](https://community.obsidian.md/plugins/fix-require-modules).
-
-### Requirements
-
-On mobile, the plugin runs on the device's own web engine, and it needs a modern one:
-
-- **iOS / iPadOS 16.4 or later.** Older versions cannot even load the plugin: it fails to enable with `Plugin failure: fix-require-modules`. Devices that cannot update past iOS 15, such as the iPad mini 4, are not supported.
-- **Android: an up-to-date [Android System WebView](https://play.google.com/store/apps/details?id=com.google.android.webview)** (version 97 or later). If the plugin fails to enable on Android, update that app first.
-
-### Beta versions
-
-To install the latest beta release of this plugin (regardless if it is available in [the official Community Plugins repository](https://community.obsidian.md) or not), follow these steps:
-
-1. Ensure you have the [BRAT plugin](https://community.obsidian.md/plugins/obsidian42-brat) installed and enabled.
-2. Click [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-codescript-toolkit).
-3. An Obsidian pop-up window should appear. In the window, click the `Add plugin` button once and wait a few seconds for the plugin to install.
-
-## Debugging
-
-By default, debug messages for this plugin (id: `fix-require-modules`) are hidden.
-
-The id kept the plugin's old name (see [Rebranding](#rebranding)).
-
-If you need to enable them, refer to the [documentation](https://mnaoumov.dev/obsidian-lib/guides/debugging/).
-
 ## Rebranding
 
 This plugin was formerly known as `Fix Require Modules`.
@@ -136,15 +122,7 @@ However, for the backward compatibility, the previous id `fix-require-modules` i
 
 - in plugin folder name;
 - in plugin URL;
-- in [Debugging](#debugging) section;
-
-## Changelog
-
-All notable changes to this project will be documented in the [CHANGELOG](./CHANGELOG.md).
-
-## Contributing
-
-Contributions are welcome — see [CONTRIBUTING](./CONTRIBUTING.md) to get set up.
+- in the [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/) entry under [Documentation](#documentation).
 
 ## Support
 
