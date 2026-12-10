@@ -47,6 +47,6 @@ console.log(page);
 
 ## One view, many questions
 
-Once a `dataviewjs` block can load your modules, the query itself no longer has to be written into the note: put it in the note's frontmatter and the block becomes a dispatcher that runs whichever module the frontmatter names.
+Once a `dataviewjs` block can load your modules, the query itself no longer has to be written into the note: put it in the note's properties and the block becomes a dispatcher that runs whichever module the properties name.
 
 See [Parameterized Dataview queries](<./49 Parameterized Dataview queries.md>) for the pattern, running.

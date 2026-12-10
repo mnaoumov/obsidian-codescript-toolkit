@@ -1,6 +1,6 @@
 # Parameterized Dataview queries
 
-A `dataviewjs` block is fixed the moment you write it: the question lives in the note, so every new question needs another block. Move the question into the note's **frontmatter** instead, and one block can answer all of them — it reads the frontmatter, loads the TypeScript module named there, and hands it the query value. Every query in your vault then becomes an ordinary module you can reuse and refactor, and asking one is a two-line script.
+A `dataviewjs` block is fixed the moment you write it: the question lives in the note, so every new question needs another block. Move the question into the note's **properties** (the YAML frontmatter at the top of the note) instead, and one block can answer all of them — it reads the properties, loads the TypeScript module named there, and hands it the query value. Every query in your vault then becomes an ordinary module you can reuse and refactor, and asking one is a two-line script.
 
 ## Prerequisite
 
@@ -37,7 +37,7 @@ await runQuery(app, '/QueryModules/notesInFolder.ts', { folder: '01 Where your c
 
 Three parts, none of them large.
 
-**The host note** — `_assets/CodeScriptToolkit/Query.md` — holds the current question in its frontmatter, and renders it with a block that never changes:
+**The host note** — `_assets/CodeScriptToolkit/Query.md` — holds the current question in its properties, and renders it with a block that never changes:
 
 ````markdown
 ---
@@ -92,7 +92,7 @@ A query module is a normal module, in any format the plugin loads, exporting one
 - `export function runQuery(dv: DataviewInlineApi, query: unknown): void`
 - `export async function runQuery(dv: DataviewInlineApi, query: unknown): Promise<void>`
 
-`query` is whatever you pass it — a number, a string, an object, a list — as long as it survives a YAML round-trip into frontmatter and back out.
+`query` is whatever you pass it — a number, a string, an object, a list — as long as it survives a YAML round-trip into the properties and back out.
 
 `dv` is the host note's [Dataview](<./48 Dataview.md>) inline API, so a module renders tables, lists, callouts and raw HTML exactly as an inline block would. Being a module rather than a fenced block, it can also `require()` your other modules, keep its own helpers, and move between vaults as a file.
 
@@ -113,7 +113,7 @@ const { runQuery } = await requireAsync('/QueryModules/notesInFolder.ts');
 await runQuery(dv, input);
 ```
 
-Which of the two you want depends on where the question comes from. `dv.view()` reads its `input` from the block, so the question is still written at authoring time — right for a view you place deliberately in a note. The dispatcher reads it from frontmatter, so a button, a command or another script can ask a new one without editing any block.
+Which of the two you want depends on where the question comes from. `dv.view()` reads its `input` from the block, so the question is still written at authoring time — right for a view you place deliberately in a note. The dispatcher reads it from the properties, so a button, a command or another script can ask a new one without editing any block.
 
 ## Turning a query into a command
 
@@ -132,8 +132,8 @@ That is the shape every query settles into: one module that answers the question
 
 - **One question at a time.** The host note is shared state, so a second query replaces the first. Point a second host note at the dispatcher if you want two answers side by side.
 - **`require()` inside `dataviewjs` does not reach the plugin on mobile** — see the warning in [Dataview](<./48 Dataview.md>). The block in the host note uses `requireAsync()`, which does.
-- **Frontmatter is YAML, not JavaScript.** A query comes back as plain data: no functions, no class instances, and a date-like string may come back as a date.
-- **`Dataview` repaints on a timer.** Its refresh interval is 2.5 seconds by default, so a host note that is already open would otherwise keep showing the previous answer for a moment after the frontmatter changes. `runQuery()` asks `Dataview` to refresh straight away to close that gap.
+- **Properties are YAML, not JavaScript.** A query comes back as plain data: no functions, no class instances, and a date-like string may come back as a date.
+- **`Dataview` repaints on a timer.** Its refresh interval is 2.5 seconds by default, so a host note that is already open would otherwise keep showing the previous answer for a moment after the properties change. `runQuery()` asks `Dataview` to refresh straight away to close that gap.
 
 ## Platform support
 
