@@ -22,7 +22,7 @@ beforeAll(() => {
       shouldAutoRun: true
       shouldShowSystemMessages: false
       ---
-      window.__pluginReloadResult = "reloaded";
+      window.__obsidianIntegrationTesting.fixtures.pluginReloadResult = "reloaded";
       \`\`\`
     `
   });
@@ -116,9 +116,7 @@ describe('Smoke test', () => {
     });
 
     const renderState = await evalInObsidian({
-      async callback({ app, fixturePath, intervalMs, lib: { waitUntil }, obsidianModule, timeoutMs }) {
-        Reflect.deleteProperty(window, '__pluginReloadResult');
-
+      async callback({ app, fixturePath, fixtures, intervalMs, lib: { waitUntil }, obsidianModule, timeoutMs }) {
         await app.workspace.getLeaf(false).setViewState({
           state: { file: fixturePath, mode: 'preview' },
           type: 'markdown'
@@ -126,13 +124,12 @@ describe('Smoke test', () => {
 
         await waitUntil({
           intervalInMilliseconds: intervalMs,
-          predicate: (): boolean => Reflect.get(window, '__pluginReloadResult') !== undefined,
+          predicate: (): boolean => fixtures.pluginReloadResult !== undefined,
           timeoutInMilliseconds: timeoutMs
         });
 
         const view = app.workspace.getActiveViewOfType(obsidianModule.MarkdownView);
-        const reloadResult = Reflect.get(window, '__pluginReloadResult') as string | undefined;
-        Reflect.deleteProperty(window, '__pluginReloadResult');
+        const reloadResult = fixtures.pluginReloadResult;
         return {
           reloadResult,
           renderedBlockCount: view?.containerEl.querySelectorAll(':scope .markdown-reading-view .block-language-code-button').length ?? 0

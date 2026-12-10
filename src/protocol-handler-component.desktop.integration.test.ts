@@ -32,7 +32,7 @@ beforeAll(async () => {
       shouldUseSyncFallback: false,
       startupScriptPath: ''
     }),
-    [`${MODULES_ROOT}/proto-module.js`]: 'exports.invoke = () => { window.__protoInvoked = "yes"; };'
+    [`${MODULES_ROOT}/proto-module.js`]: 'exports.invoke = () => { window.__obsidianIntegrationTesting.fixtures.protocolInvoked = "yes"; };'
   });
 
   await evalInObsidian({
@@ -55,9 +55,7 @@ function vaultPath(): string {
 describe('ProtocolHandler integration', () => {
   it('should execute module via protocol URL code param with requireAsync', async () => {
     const result = await evalInObsidian({
-      async callback({ app, executionDelay }) {
-        Reflect.deleteProperty(window, '__protoInvoked');
-
+      async callback({ app, executionDelay, fixtures }) {
         const workspaceUnknown: unknown = app.workspace;
         const workspaceWithProtocolHandler = workspaceUnknown as WorkspaceWithProtocolHandler;
         const handler = workspaceWithProtocolHandler.protocolHandler.handlers.get('CodeScriptToolkit');
@@ -73,7 +71,7 @@ describe('ProtocolHandler integration', () => {
 
         await sleep(executionDelay);
 
-        const prototypeInvoked = Reflect.get(window, '__protoInvoked') as string | undefined;
+        const prototypeInvoked = fixtures.protocolInvoked;
         return { invoked: prototypeInvoked !== undefined, prototypeInvoked };
       },
       input: { executionDelay: EXECUTION_DELAY_MS },
@@ -86,9 +84,7 @@ describe('ProtocolHandler integration', () => {
 
   it('should execute inline code via protocol URL', async () => {
     const result = await evalInObsidian({
-      async callback({ app, executionDelay }) {
-        Reflect.deleteProperty(window, '__protoCodeResult');
-
+      async callback({ app, executionDelay, fixtures }) {
         const workspaceUnknown: unknown = app.workspace;
         const workspaceWithProtocolHandler = workspaceUnknown as WorkspaceWithProtocolHandler;
         const handler = workspaceWithProtocolHandler.protocolHandler.handlers.get('CodeScriptToolkit');
@@ -96,12 +92,12 @@ describe('ProtocolHandler integration', () => {
           return { error: 'Protocol handler not registered', executed: false };
         }
 
-        const protocolData = { action: 'CodeScriptToolkit', code: 'window.__protoCodeResult = "executed";' };
+        const protocolData = { action: 'CodeScriptToolkit', code: 'window.__obsidianIntegrationTesting.fixtures.protocolCodeResult = "executed";' };
         handler(protocolData);
 
         await sleep(executionDelay);
 
-        const codeResult = Reflect.get(window, '__protoCodeResult') as string | undefined;
+        const codeResult = fixtures.protocolCodeResult;
         return { codeResult, executed: codeResult !== undefined };
       },
       input: { executionDelay: EXECUTION_DELAY_MS },
@@ -137,7 +133,7 @@ describe('ProtocolHandler integration', () => {
 
   it('should load despite a handler left behind by a previous instance that did not unload cleanly', async () => {
     const result = await evalInObsidian({
-      async callback({ app, pluginId }) {
+      async callback({ app, fixtures, pluginId }) {
         const workspaceUnknown: unknown = app.workspace;
         const workspaceWithProtocolHandler = workspaceUnknown as WorkspaceWithProtocolHandler;
         const handlers = workspaceWithProtocolHandler.protocolHandler.handlers;
@@ -145,7 +141,7 @@ describe('ProtocolHandler integration', () => {
 
         // What an instance whose unload threw before its protocol-handler cleanup leaves behind.
         function staleHandler(): void {
-          Reflect.set(window, '__protoStaleInvoked', 'yes');
+          fixtures.protocolStaleInvoked = 'yes';
         }
         handlers.set('CodeScriptToolkit', staleHandler);
 

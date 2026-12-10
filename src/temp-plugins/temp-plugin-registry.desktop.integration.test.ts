@@ -56,7 +56,7 @@ describe('TempPluginRegistry integration', () => {
 
   it('should register and unregister a temp plugin', async () => {
     const result = await evalInObsidian({
-      async callback({ obsidianModule }) {
+      async callback({ fixtures, obsidianModule }) {
         const requireAsync = Reflect.get(window, 'requireAsync') as (id: string) => Promise<CodeScriptToolkitModule>;
         const cstModule = await requireAsync('codescript-toolkit');
 
@@ -64,14 +64,14 @@ describe('TempPluginRegistry integration', () => {
 
         const TestPlugin = class extends obsidianModule.Plugin {
           public override onload(): void {
-            Reflect.set(window, '__tempPluginLoaded', true);
+            fixtures.temporaryPluginLoaded = true;
           }
         };
         Object.defineProperty(TestPlugin, 'name', { value: TEMP_PLUGIN_NAME });
 
         // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
         const plugin = await cstModule.registerTempPlugin({ tempPluginClass: TestPlugin });
-        const isLoaded = Reflect.get(window, '__tempPluginLoaded') === true;
+        const isLoaded = fixtures.temporaryPluginLoaded === true;
         const hasPlugin = plugin !== null;
 
         cstModule.unregisterTempPlugin(TEMP_PLUGIN_NAME);

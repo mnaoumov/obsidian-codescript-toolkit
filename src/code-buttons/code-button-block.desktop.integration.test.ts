@@ -24,12 +24,12 @@ beforeAll(() => {
       shouldAutoRun: true
       shouldShowSystemMessages: false
       ---
-      window.__autoRunResult = "auto-ran";
+      window.__obsidianIntegrationTesting.fixtures.autoRunResult = "auto-ran";
       \`\`\`
     `,
     '_int-test-buttons/basic.md': dedent`
       \`\`\`code-button
-      window.__codeButtonResult = 42;
+      window.__obsidianIntegrationTesting.fixtures.codeButtonResult = 42;
       \`\`\`
     `,
     // Counts its own renders, so a test can edit the note in Live Preview and wait for the re-render that edit causes.
@@ -41,7 +41,7 @@ beforeAll(() => {
       shouldAutoRun: true
       shouldShowSystemMessages: false
       ---
-      window.__dirtyEditorRenderCount = (window.__dirtyEditorRenderCount ?? 0) + 1;
+      window.__obsidianIntegrationTesting.fixtures.dirtyEditorRenderCount = (window.__obsidianIntegrationTesting.fixtures.dirtyEditorRenderCount ?? 0) + 1;
       \`\`\`
     `,
     // Regression fixture for GitHub issue #56: a code-button block near an empty code block followed by trailing unclosed text used to freeze Obsidian (catastrophic regex backtracking in the library's getCodeBlockMarkdownInfo, since fixed). Faithful reproduction, with console.log swapped for an auto-run flag the test can assert on.
@@ -51,7 +51,7 @@ beforeAll(() => {
       shouldAutoRun: true
       shouldShowSystemMessages: false
       ---
-      window.__issue56Result = "issue-56-ran";
+      window.__obsidianIntegrationTesting.fixtures.issue56Result = "issue-56-ran";
       \`\`\`
 
       \`\`\`
@@ -68,7 +68,7 @@ beforeAll(() => {
       isRaw: true
       shouldShowSystemMessages: false
       ---
-      window.__rawResult = "raw-executed";
+      window.__obsidianIntegrationTesting.fixtures.rawResult = "raw-executed";
       \`\`\`
     `,
     '_int-test-buttons/source-visibility.md': dedent`
@@ -77,7 +77,7 @@ beforeAll(() => {
       caption: With source
       sourceVisibility: collapsed
       ---
-      window.__sourceVisibilityResult = "source-visibility";
+      window.__obsidianIntegrationTesting.fixtures.sourceVisibilityResult = "source-visibility";
       \`\`\`
     `,
     '_int-test-buttons/with-import.md': dedent`
@@ -87,7 +87,7 @@ beforeAll(() => {
       shouldShowSystemMessages: false
       ---
       import { Notice } from "obsidian";
-      window.__importResult = typeof Notice;
+      window.__obsidianIntegrationTesting.fixtures.importResult = typeof Notice;
       \`\`\`
     `
   });
@@ -181,11 +181,10 @@ describe('CodeButtonBlock integration', () => {
   // A render used to save the note: the library's getCodeBlockMarkdownInfo saved the dirty editor before locating the block, so every Live Preview re-render wrote the note to disk mid-typing. It now reads the open view's text instead. The view's own debounced autosave is stubbed out meanwhile, so any write seen here can only have come from the render.
   it('should not save a dirty editor when a Live Preview edit re-renders the block', async () => {
     const result = await evalInObsidian({
-      async callback({ app, intervalMs, lib: { waitUntil }, obsidianModule, timeoutMs }) {
+      async callback({ app, fixtures, intervalMs, lib: { waitUntil }, obsidianModule, timeoutMs }) {
         const FILE_PATH = '_int-test-buttons/dirty-editor.md';
         const TYPED_TEXT = '// typed without saving';
         const SETTLE_MS = 1000;
-        Reflect.deleteProperty(window, '__dirtyEditorRenderCount');
 
         const leaf = app.workspace.getLeaf(false);
         await leaf.setViewState({
@@ -224,7 +223,7 @@ describe('CodeButtonBlock integration', () => {
         };
 
         try {
-          const codeLine = view.editor.getValue().split('\n').findIndex((line) => line.startsWith('window.__dirtyEditorRenderCount'));
+          const codeLine = view.editor.getValue().split('\n').findIndex((line) => line.startsWith('window.__obsidianIntegrationTesting.fixtures.dirtyEditorRenderCount'));
           view.editor.replaceRange(`${TYPED_TEXT}\n`, { ch: 0, line: codeLine });
           const isDirtyAfterEdit = Reflect.get(view, 'dirty');
 
@@ -259,7 +258,7 @@ describe('CodeButtonBlock integration', () => {
         }
 
         function getRenderCount(): number {
-          return (Reflect.get(window, '__dirtyEditorRenderCount') as number | undefined) ?? 0;
+          return fixtures.dirtyEditorRenderCount ?? 0;
         }
       },
       input: { intervalMs: POLL_INTERVAL_MS, timeoutMs: DIRTY_EDITOR_POLL_TIMEOUT_MS },
@@ -277,9 +276,7 @@ describe('CodeButtonBlock integration', () => {
 
   it('should auto-run code button with shouldAutoRun: true', async () => {
     const result = await evalInObsidian({
-      async callback({ app, intervalMs, lib: { waitUntil }, timeoutMs }) {
-        Reflect.deleteProperty(window, '__autoRunResult');
-
+      async callback({ app, fixtures, intervalMs, lib: { waitUntil }, timeoutMs }) {
         await app.workspace.openLinkText('_int-test-buttons/auto-run', '', false);
         const leaf = app.workspace.getLeaf(false);
         await leaf.setViewState({
@@ -289,11 +286,11 @@ describe('CodeButtonBlock integration', () => {
 
         await waitUntil({
           intervalInMilliseconds: intervalMs,
-          predicate: (): boolean => Reflect.get(window, '__autoRunResult') !== undefined,
+          predicate: (): boolean => fixtures.autoRunResult !== undefined,
           timeoutInMilliseconds: timeoutMs
         });
 
-        const autoRunResult = Reflect.get(window, '__autoRunResult') as string | undefined;
+        const autoRunResult = fixtures.autoRunResult;
         return { autoRunResult };
       },
       input: { intervalMs: POLL_INTERVAL_MS, timeoutMs: POLL_TIMEOUT_MS },
@@ -306,9 +303,7 @@ describe('CodeButtonBlock integration', () => {
   // Regression test for GitHub issue #56: rendering this note used to hang the main thread (catastrophic regex backtracking in the library's getCodeBlockMarkdownInfo). Pre-fix the poll below would time out; post-fix the render completes and sets the flag.
   it('should render issue-56 note without freezing', async () => {
     const result = await evalInObsidian({
-      async callback({ app, intervalMs, lib: { waitUntil }, timeoutMs }) {
-        Reflect.deleteProperty(window, '__issue56Result');
-
+      async callback({ app, fixtures, intervalMs, lib: { waitUntil }, timeoutMs }) {
         await app.workspace.openLinkText('_int-test-buttons/issue-56', '', false);
         const leaf = app.workspace.getLeaf(false);
         await leaf.setViewState({
@@ -318,11 +313,11 @@ describe('CodeButtonBlock integration', () => {
 
         await waitUntil({
           intervalInMilliseconds: intervalMs,
-          predicate: (): boolean => Reflect.get(window, '__issue56Result') !== undefined,
+          predicate: (): boolean => fixtures.issue56Result !== undefined,
           timeoutInMilliseconds: timeoutMs
         });
 
-        const issue56Result = Reflect.get(window, '__issue56Result') as string | undefined;
+        const issue56Result = fixtures.issue56Result;
         return { issue56Result };
       },
       input: { intervalMs: POLL_INTERVAL_MS, timeoutMs: POLL_TIMEOUT_MS },
@@ -334,9 +329,7 @@ describe('CodeButtonBlock integration', () => {
 
   it('should execute isRaw code button without visible button', async () => {
     const result = await evalInObsidian({
-      async callback({ app, intervalMs, lib: { waitUntil }, obsidianModule, timeoutMs }) {
-        Reflect.deleteProperty(window, '__rawResult');
-
+      async callback({ app, fixtures, intervalMs, lib: { waitUntil }, obsidianModule, timeoutMs }) {
         await app.workspace.openLinkText('_int-test-buttons/raw', '', false);
         const leaf = app.workspace.getLeaf(false);
         await leaf.setViewState({
@@ -346,11 +339,11 @@ describe('CodeButtonBlock integration', () => {
 
         await waitUntil({
           intervalInMilliseconds: intervalMs,
-          predicate: (): boolean => Reflect.get(window, '__rawResult') !== undefined,
+          predicate: (): boolean => fixtures.rawResult !== undefined,
           timeoutInMilliseconds: timeoutMs
         });
 
-        const rawResult = Reflect.get(window, '__rawResult') as string | undefined;
+        const rawResult = fixtures.rawResult;
 
         // isRaw should NOT show a button
         const view = app.workspace.getActiveViewOfType(obsidianModule.MarkdownView);
@@ -412,16 +405,14 @@ describe('CodeButtonBlock integration', () => {
     expect(result.wasCollapsed).toBe(true);
     expect(result.isCollapsed).toBe(false);
     expect(result.runButtonCount).toBeGreaterThan(0);
-    expect(result.sourceText).toContain('__sourceVisibilityResult');
+    expect(result.sourceText).toContain('fixtures.sourceVisibilityResult');
     // The docs call the toggle `</>`, which is Lucide's `code-xml`; plain `code` has no slash.
     expect(result.toggleIconClass).toContain('lucide-code-xml');
   });
 
   it('should transform import statements in code buttons', async () => {
     const result = await evalInObsidian({
-      async callback({ app, intervalMs, lib: { waitUntil }, timeoutMs }) {
-        Reflect.deleteProperty(window, '__importResult');
-
+      async callback({ app, fixtures, intervalMs, lib: { waitUntil }, timeoutMs }) {
         await app.workspace.openLinkText('_int-test-buttons/with-import', '', false);
         const leaf = app.workspace.getLeaf(false);
         await leaf.setViewState({
@@ -431,11 +422,11 @@ describe('CodeButtonBlock integration', () => {
 
         await waitUntil({
           intervalInMilliseconds: intervalMs,
-          predicate: (): boolean => Reflect.get(window, '__importResult') !== undefined,
+          predicate: (): boolean => fixtures.importResult !== undefined,
           timeoutInMilliseconds: timeoutMs
         });
 
-        const importResult = Reflect.get(window, '__importResult') as string | undefined;
+        const importResult = fixtures.importResult;
         return { importResult };
       },
       input: { intervalMs: POLL_INTERVAL_MS, timeoutMs: POLL_TIMEOUT_MS },

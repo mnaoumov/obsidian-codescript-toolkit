@@ -30,16 +30,16 @@ beforeAll(async () => {
       shouldUseSyncFallback: false,
       startupScriptPath: ''
     }),
-    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/async-cmd-invoke.cjs`]: 'exports.buildInvokeCommand = async (app) => { await Promise.resolve(); return { name: "Async built for " + app.vault.getName(), callback: () => { window.__asyncCmdInvoked = true; } }; };',
-    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/check-callback.cjs`]: 'exports.buildInvokeCommand = () => ({ checkCallback: (checking) => { if (checking) { return true; } window.__checkCallbackInvoked = true; } });',
-    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/cmd-invoke.cjs`]: 'exports.buildInvokeCommand = (app) => ({ callback: () => { window.__cmdInvoked = true; window.__cmdInvokedAppMatches = app === window.app; } });',
-    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/deprecated-invoke-command.cjs`]: 'exports.invokeCommand = { callback: () => { window.__deprecatedInvokeCommandInvoked = true; } };',
-    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/editor-callback.cjs`]: 'exports.buildInvokeCommand = () => ({ editorCallback: (editor) => { window.__editorCallbackInvoked = true; window.__editorExists = typeof editor.getValue === "function"; } });',
-    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/editor-check-callback.cjs`]: 'exports.buildInvokeCommand = () => ({ editorCheckCallback: (checking, editor) => { if (checking) { return editor !== undefined; } window.__editorCheckCallbackInvoked = true; window.__editorCheckHasEditor = typeof editor.getValue === "function"; } });',
-    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/hotkey-invoke.cjs`]: 'exports.buildInvokeCommand = () => ({ hotkeys: [{ modifiers: ["Ctrl", "Shift"], key: "F9" }], callback: () => { window.__hotkeyInvoked = true; } });',
+    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/async-cmd-invoke.cjs`]: 'exports.buildInvokeCommand = async (app) => { await Promise.resolve(); return { name: "Async built for " + app.vault.getName(), callback: () => { window.__obsidianIntegrationTesting.fixtures.asyncCommandInvoked = true; } }; };',
+    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/check-callback.cjs`]: 'exports.buildInvokeCommand = () => ({ checkCallback: (checking) => { if (checking) { return true; } window.__obsidianIntegrationTesting.fixtures.checkCallbackInvoked = true; } });',
+    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/cmd-invoke.cjs`]: 'exports.buildInvokeCommand = (app) => ({ callback: () => { window.__obsidianIntegrationTesting.fixtures.commandInvoked = true; window.__obsidianIntegrationTesting.fixtures.commandInvokedAppMatches = app === window.app; } });',
+    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/deprecated-invoke-command.cjs`]: 'exports.invokeCommand = { callback: () => { window.__obsidianIntegrationTesting.fixtures.deprecatedInvokeCommandInvoked = true; } };',
+    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/editor-callback.cjs`]: 'exports.buildInvokeCommand = () => ({ editorCallback: (editor) => { window.__obsidianIntegrationTesting.fixtures.editorCallbackInvoked = true; window.__obsidianIntegrationTesting.fixtures.editorExists = typeof editor.getValue === "function"; } });',
+    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/editor-check-callback.cjs`]: 'exports.buildInvokeCommand = () => ({ editorCheckCallback: (checking, editor) => { if (checking) { return editor !== undefined; } window.__obsidianIntegrationTesting.fixtures.editorCheckCallbackInvoked = true; window.__obsidianIntegrationTesting.fixtures.editorCheckHasEditor = typeof editor.getValue === "function"; } });',
+    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/hotkey-invoke.cjs`]: 'exports.buildInvokeCommand = () => ({ hotkeys: [{ modifiers: ["Ctrl", "Shift"], key: "F9" }], callback: () => { window.__obsidianIntegrationTesting.fixtures.hotkeyInvoked = true; } });',
     [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/scratch.md`]: '# Scratch note for editor tests',
-    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/simple-invoke.cjs`]: 'exports.invoke = () => { window.__invocableResult = "invoked"; };',
-    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/ts-invoke.ts`]: 'export function invoke(): void { (window as Record<string, unknown>).__tsInvoked = true; }'
+    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/simple-invoke.cjs`]: 'exports.invoke = () => { window.__obsidianIntegrationTesting.fixtures.invocableResult = "invoked"; };',
+    [`${MODULES_ROOT}/${INVOCABLES_FOLDER}/ts-invoke.ts`]: 'export function invoke(): void { Reflect.get(window, "__obsidianIntegrationTesting").fixtures.tsInvoked = true; }'
   });
 
   await evalInObsidian({
@@ -115,7 +115,7 @@ describe('ScriptRegistry integration', () => {
 
   it('should execute invocable CJS script via command', async () => {
     const result = await evalInObsidian({
-      async callback({ app, pluginId }) {
+      async callback({ app, fixtures, pluginId }) {
         const commandId = Object.keys(app.commands.commands)
           .find((id) => id.startsWith(`${pluginId}:invoke-script-file-`) && id.includes('simple-invoke'));
 
@@ -126,7 +126,7 @@ describe('ScriptRegistry integration', () => {
         app.commands.executeCommandById(commandId);
         const COMMAND_EXECUTION_DELAY_MS = 500;
         await sleep(COMMAND_EXECUTION_DELAY_MS);
-        const invocableResult = Reflect.get(window, '__invocableResult') as string | undefined;
+        const invocableResult = fixtures.invocableResult;
         return { executed: true, result: invocableResult };
       },
       input: { pluginId: PLUGIN_ID },
@@ -153,7 +153,7 @@ describe('ScriptRegistry integration', () => {
 
   it('should register and execute buildInvokeCommand pattern, passing the app to the builder', async () => {
     const result = await evalInObsidian({
-      async callback({ app, pluginId }) {
+      async callback({ app, fixtures, pluginId }) {
         const commandId = Object.keys(app.commands.commands)
           .find((id) => id.startsWith(`${pluginId}:invoke-script-file-`) && id.includes('cmd-invoke') && !id.includes('async-cmd-invoke'));
 
@@ -161,14 +161,12 @@ describe('ScriptRegistry integration', () => {
           return { appMatches: false, error: 'Command not found', executed: false };
         }
 
-        Reflect.deleteProperty(window, '__cmdInvoked');
-        Reflect.deleteProperty(window, '__cmdInvokedAppMatches');
         app.commands.executeCommandById(commandId);
         const COMMAND_EXECUTION_DELAY_MS = 500;
         await sleep(COMMAND_EXECUTION_DELAY_MS);
 
-        const isCommandInvoked = Reflect.get(window, '__cmdInvoked') === true;
-        const isAppMatches = Reflect.get(window, '__cmdInvokedAppMatches') === true;
+        const isCommandInvoked = fixtures.commandInvoked === true;
+        const isAppMatches = fixtures.commandInvokedAppMatches === true;
         return { appMatches: isAppMatches, executed: isCommandInvoked };
       },
       input: { pluginId: PLUGIN_ID },
@@ -181,7 +179,7 @@ describe('ScriptRegistry integration', () => {
 
   it('should await an async buildInvokeCommand and use the command it builds', async () => {
     const result = await evalInObsidian({
-      async callback({ app, pluginId }) {
+      async callback({ app, fixtures, pluginId }) {
         const commandId = Object.keys(app.commands.commands)
           .find((id) => id.startsWith(`${pluginId}:invoke-script-file-`) && id.includes('async-cmd-invoke'));
 
@@ -191,12 +189,11 @@ describe('ScriptRegistry integration', () => {
 
         const name = app.commands.commands[commandId]?.name ?? '';
 
-        Reflect.deleteProperty(window, '__asyncCmdInvoked');
         app.commands.executeCommandById(commandId);
         const COMMAND_EXECUTION_DELAY_MS = 500;
         await sleep(COMMAND_EXECUTION_DELAY_MS);
 
-        const isExecuted = Reflect.get(window, '__asyncCmdInvoked') === true;
+        const isExecuted = fixtures.asyncCommandInvoked === true;
         return { executed: isExecuted, name };
       },
       input: { pluginId: PLUGIN_ID },
@@ -209,7 +206,7 @@ describe('ScriptRegistry integration', () => {
 
   it('should register a failing command for a script exporting the deprecated invokeCommand', async () => {
     const result = await evalInObsidian({
-      async callback({ app, pluginId }) {
+      async callback({ app, fixtures, pluginId }) {
         const commandId = Object.keys(app.commands.commands)
           .find((id) => id.startsWith(`${pluginId}:invoke-script-file-`) && id.includes('deprecated-invoke-command'));
 
@@ -217,12 +214,11 @@ describe('ScriptRegistry integration', () => {
           return { executed: false, found: false };
         }
 
-        Reflect.deleteProperty(window, '__deprecatedInvokeCommandInvoked');
         app.commands.executeCommandById(commandId);
         const COMMAND_EXECUTION_DELAY_MS = 500;
         await sleep(COMMAND_EXECUTION_DELAY_MS);
 
-        const isExecuted = Reflect.get(window, '__deprecatedInvokeCommandInvoked') === true;
+        const isExecuted = fixtures.deprecatedInvokeCommandInvoked === true;
         return { executed: isExecuted, found: true };
       },
       input: { pluginId: PLUGIN_ID },
@@ -236,7 +232,7 @@ describe('ScriptRegistry integration', () => {
 
   it('should execute checkCallback invocable script', async () => {
     const result = await evalInObsidian({
-      async callback({ app, pluginId }) {
+      async callback({ app, fixtures, pluginId }) {
         const commandId = Object.keys(app.commands.commands)
           .find((id) => id.startsWith(`${pluginId}:invoke-script-file-`) && id.includes('check-callback'));
 
@@ -244,12 +240,11 @@ describe('ScriptRegistry integration', () => {
           return { error: 'Command not found', executed: false };
         }
 
-        Reflect.deleteProperty(window, '__checkCallbackInvoked');
         app.commands.executeCommandById(commandId);
         const COMMAND_EXECUTION_DELAY_MS = 500;
         await sleep(COMMAND_EXECUTION_DELAY_MS);
 
-        const checkCallbackInvoked = Reflect.get(window, '__checkCallbackInvoked') === true;
+        const checkCallbackInvoked = fixtures.checkCallbackInvoked === true;
         return { executed: checkCallbackInvoked };
       },
       input: { pluginId: PLUGIN_ID },
@@ -263,7 +258,7 @@ describe('ScriptRegistry integration', () => {
     await openScratchEditor();
 
     const result = await evalInObsidian({
-      async callback({ app, intervalMs, lib: { waitUntil }, pluginId, timeoutMs }) {
+      async callback({ app, fixtures, intervalMs, lib: { waitUntil }, pluginId, timeoutMs }) {
         const commandId = Object.keys(app.commands.commands)
           .find((id) => id.startsWith(`${pluginId}:invoke-script-file-`) && id.includes('editor-callback'));
 
@@ -271,19 +266,17 @@ describe('ScriptRegistry integration', () => {
           return { editorExists: false, error: 'Command not found', executed: false };
         }
 
-        Reflect.deleteProperty(window, '__editorCallbackInvoked');
-        Reflect.deleteProperty(window, '__editorExists');
         app.commands.executeCommandById(commandId);
 
         await waitUntil({
           intervalInMilliseconds: intervalMs,
           message: 'The editor command must execute its callback',
-          predicate: (): boolean => Reflect.get(window, '__editorCallbackInvoked') === true,
+          predicate: (): boolean => fixtures.editorCallbackInvoked === true,
           timeoutInMilliseconds: timeoutMs
         });
 
-        const isExecuted = Reflect.get(window, '__editorCallbackInvoked') === true;
-        const isEditorExists = Reflect.get(window, '__editorExists') === true;
+        const isExecuted = fixtures.editorCallbackInvoked === true;
+        const isEditorExists = fixtures.editorExists === true;
         return { editorExists: isEditorExists, executed: isExecuted };
       },
       input: { intervalMs: POLL_INTERVAL_MS, pluginId: PLUGIN_ID, timeoutMs: POLL_TIMEOUT_MS },
@@ -298,7 +291,7 @@ describe('ScriptRegistry integration', () => {
     await openScratchEditor();
 
     const result = await evalInObsidian({
-      async callback({ app, intervalMs, lib: { waitUntil }, pluginId, timeoutMs }) {
+      async callback({ app, fixtures, intervalMs, lib: { waitUntil }, pluginId, timeoutMs }) {
         const commandId = Object.keys(app.commands.commands)
           .find((id) => id.startsWith(`${pluginId}:invoke-script-file-`) && id.includes('editor-check-callback'));
 
@@ -306,19 +299,17 @@ describe('ScriptRegistry integration', () => {
           return { editorHasEditor: false, error: 'Command not found', executed: false };
         }
 
-        Reflect.deleteProperty(window, '__editorCheckCallbackInvoked');
-        Reflect.deleteProperty(window, '__editorCheckHasEditor');
         app.commands.executeCommandById(commandId);
 
         await waitUntil({
           intervalInMilliseconds: intervalMs,
           message: 'The editor command must execute its callback',
-          predicate: (): boolean => Reflect.get(window, '__editorCheckCallbackInvoked') === true,
+          predicate: (): boolean => fixtures.editorCheckCallbackInvoked === true,
           timeoutInMilliseconds: timeoutMs
         });
 
-        const isExecuted = Reflect.get(window, '__editorCheckCallbackInvoked') === true;
-        const isEditorHasEditor = Reflect.get(window, '__editorCheckHasEditor') === true;
+        const isExecuted = fixtures.editorCheckCallbackInvoked === true;
+        const isEditorHasEditor = fixtures.editorCheckHasEditor === true;
         return { editorHasEditor: isEditorHasEditor, executed: isExecuted };
       },
       input: { intervalMs: POLL_INTERVAL_MS, pluginId: PLUGIN_ID, timeoutMs: POLL_TIMEOUT_MS },
@@ -331,7 +322,7 @@ describe('ScriptRegistry integration', () => {
 
   it('should register command with hotkey and execute it', async () => {
     const result = await evalInObsidian({
-      async callback({ app, pluginId }) {
+      async callback({ app, fixtures, pluginId }) {
         const commandId = Object.keys(app.commands.commands)
           .find((id) => id.startsWith(`${pluginId}:invoke-script-file-`) && id.includes('hotkey-invoke'));
 
@@ -342,12 +333,11 @@ describe('ScriptRegistry integration', () => {
         const command = app.commands.commands[commandId];
         const hasHotkey = Array.isArray(command?.hotkeys) && command.hotkeys.length > 0;
 
-        Reflect.deleteProperty(window, '__hotkeyInvoked');
         app.commands.executeCommandById(commandId);
         const COMMAND_EXECUTION_DELAY_MS = 500;
         await sleep(COMMAND_EXECUTION_DELAY_MS);
 
-        const isExecuted = Reflect.get(window, '__hotkeyInvoked') === true;
+        const isExecuted = fixtures.hotkeyInvoked === true;
         return { executed: isExecuted, hasHotkey };
       },
       input: { pluginId: PLUGIN_ID },
