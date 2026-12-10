@@ -28,9 +28,9 @@ beforeAll(async () => {
       startupScriptPath: STARTUP_SCRIPT
     }),
     [`${MODULES_ROOT}/${STARTUP_SCRIPT}`]: dedent`
-      exports.shouldExecuteOnLoad = (app) => { window.__startupShouldExecuteOnLoadApp = typeof app; return true; };
-      exports.invoke = (app) => { window.__startupInvoked = true; window.__startupApp = typeof app; };
-      exports.cleanup = () => { window.__startupCleaned = true; };
+      exports.shouldExecuteOnLoad = (app) => { window.__obsidianIntegrationTesting.fixtures.startupShouldExecuteOnLoadApp = typeof app; return true; };
+      exports.invoke = (app) => { window.__obsidianIntegrationTesting.fixtures.startupInvoked = true; window.__obsidianIntegrationTesting.fixtures.startupApp = typeof app; };
+      exports.cleanup = () => { window.__obsidianIntegrationTesting.fixtures.startupCleaned = true; };
     `
   });
 
@@ -59,27 +59,14 @@ function vaultPath(): string {
 }
 
 describe('StartupScript integration', () => {
-  it('should run startup script invoke on plugin load', async () => {
+  // The startup script ran in beforeAll, and the harness empties the fixture record after every test, so one test reads everything that load wrote.
+  it('should read shouldExecuteOnLoad and run startup script invoke on plugin load', async () => {
     const result = await evalInObsidian({
-      callback() {
+      callback({ fixtures }) {
         return {
-          appType: Reflect.get(window, '__startupApp') as string | undefined,
-          invoked: Reflect.get(window, '__startupInvoked') as boolean | undefined
-        };
-      },
-      vaultPath: vaultPath()
-    });
-
-    expect(result.invoked).toBe(true);
-    expect(result.appType).toBe('object');
-  });
-
-  it('should read shouldExecuteOnLoad and run invoke when it returns true', async () => {
-    const result = await evalInObsidian({
-      callback() {
-        return {
-          invoked: Reflect.get(window, '__startupInvoked') as boolean | undefined,
-          shouldExecuteOnLoadAppType: Reflect.get(window, '__startupShouldExecuteOnLoadApp') as string | undefined
+          appType: fixtures.startupApp,
+          invoked: fixtures.startupInvoked,
+          shouldExecuteOnLoadAppType: fixtures.startupShouldExecuteOnLoadApp
         };
       },
       vaultPath: vaultPath()
@@ -87,22 +74,20 @@ describe('StartupScript integration', () => {
 
     expect(result.shouldExecuteOnLoadAppType).toBe('object');
     expect(result.invoked).toBe(true);
+    expect(result.appType).toBe('object');
   });
 
   it('should run cleanup on reload', async () => {
     const result = await evalInObsidian({
-      async callback({ app, pluginId }) {
-        Reflect.deleteProperty(window, '__startupCleaned');
-        Reflect.deleteProperty(window, '__startupInvoked');
-
+      async callback({ app, fixtures, pluginId }) {
         app.commands.executeCommandById(`${pluginId}:reload-startup-script`);
 
         const RELOAD_DELAY_MS = 2000;
         await sleep(RELOAD_DELAY_MS);
 
         return {
-          cleaned: Reflect.get(window, '__startupCleaned') as boolean | undefined,
-          reInvoked: Reflect.get(window, '__startupInvoked') as boolean | undefined
+          cleaned: fixtures.startupCleaned,
+          reInvoked: fixtures.startupInvoked
         };
       },
       input: { pluginId: PLUGIN_ID },

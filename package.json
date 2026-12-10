@@ -57,7 +57,8 @@
       "minimatch": "^11.0.5"
     },
     "glob": "^15.0.3",
-    "katex": "^0.19.1"
+    "katex": "^0.19.1",
+    "obsidian-integration-testing": "$obsidian-integration-testing"
   },
   "dependencies": {
     "@mnaoumov/obsidian-lib": "^13.2.0",
@@ -91,7 +92,7 @@
     "mdast": "^3.0.0",
     "nano-staged": "^1.0.2",
     "obsidian": "^1.16.0",
-    "obsidian-integration-testing": "^18.4.0",
+    "obsidian-integration-testing": "^19.0.0",
     "obsidian-test-mocks": "^8.2.0",
     "remark": "^15.0.1",
     "remark-parse": "^11.0.0",
