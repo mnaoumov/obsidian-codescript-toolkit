@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## 15.6.0
+
+This release has 1 new feature and 6 documentation changes. 19 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **settings:** link the update notice straight to the repository changelog
+
+### Documentation
+
+- **readme:** give the quick start a code-button snippet to copy
+- **readme:** move to the four-audience shape with the code-buttons film as hero
+- describe what the plugin does instead of "a lot of things"
+- move the mobile requirements into the demo vault start note
+- build the documentation site from the demo vault and record the hero film
+- write each hotkey as one code span
+
 ## 15.5.0
 
 This release has 1 new feature, 1 fix and 4 documentation changes. 2 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.

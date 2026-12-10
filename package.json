@@ -1,6 +1,6 @@
 {
   "name": "fix-require-modules",
-  "version": "15.5.0",
+  "version": "15.6.0",
   "description": "Run JavaScript and TypeScript from code buttons in notes, commands, hotkeys and startup scripts, and require vault modules, npm packages and Node built-ins.",
   "keywords": [],
   "homepage": "https://mnaoumov.dev/obsidian-codescript-toolkit/",
