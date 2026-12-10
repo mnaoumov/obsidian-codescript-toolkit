@@ -37,7 +37,7 @@ export function delta(): void {
 ```
 ````
 
-Frontmatter changes which block is the default and whether the note is invocable:
+Properties change which block is the default and whether the note is invocable:
 
 ````markdown
 ---

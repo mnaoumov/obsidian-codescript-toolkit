@@ -47,16 +47,18 @@
     "@microsoft/eslint-plugin-sdl": {
       "eslint-plugin-n": "^17.24.0"
     },
-    "@puppeteer/browsers": "^3.3.1",
+    "@puppeteer/browsers": "^3.3.2",
     "@vitest/coverage-v8": "$@vitest/coverage-v8",
+    "css-what": "^8.1.0",
     "deepmerge-ts": "^8.0.2",
     "eslint": "$eslint",
     "eslint-plugin-import": "npm:eslint-plugin-import-x@^4.19.0",
     "eslint-plugin-tsdoc": {
       "minimatch": "^11.0.5"
     },
-    "glob": "^15.0.2",
-    "katex": "^0.19.1"
+    "glob": "^15.0.3",
+    "katex": "^0.19.1",
+    "obsidian-integration-testing": "$obsidian-integration-testing"
   },
   "dependencies": {
     "@mnaoumov/obsidian-lib": "^13.2.0",
@@ -66,11 +68,11 @@
     "@astrojs/markdown-satteri": "^0.4.10",
     "@astrojs/starlight": "^0.43.2",
     "@babel/core": "^8.1.5",
-    "@babel/standalone": "^8.1.5",
-    "@babel/traverse": "^8.1.5",
-    "@babel/types": "^8.1.5",
+    "@babel/standalone": "^8.1.6",
+    "@babel/traverse": "^8.1.6",
+    "@babel/types": "^8.1.6",
     "@commitlint/cli": "^21.3.0",
-    "@mnaoumov/obsidian-dev-toolkit": "^15.0.0",
+    "@mnaoumov/obsidian-dev-toolkit": "^15.3.0",
     "@mnaoumov/typescript-dev-toolkit": "^14.1.2",
     "@mnaoumov/typescript-test-toolkit": "^1.2.0",
     "@obsidian-typings/obsidian-public-latest": "^6.66.0",
@@ -90,7 +92,7 @@
     "mdast": "^3.0.0",
     "nano-staged": "^1.0.2",
     "obsidian": "^1.16.0",
-    "obsidian-integration-testing": "^18.4.0",
+    "obsidian-integration-testing": "^19.0.0",
     "obsidian-test-mocks": "^8.2.0",
     "remark": "^15.0.1",
     "remark-parse": "^11.0.0",

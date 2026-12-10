@@ -80,7 +80,7 @@ beforeAll(() => {
         when: onSuccess
         shouldKeepGap: false
       ---
-      window.__removeAfterSuccess = true;
+      window.__obsidianIntegrationTesting.fixtures.removeAfterSuccess = true;
       \`\`\`
 
       After.
@@ -422,9 +422,7 @@ describe('CodeButtonContext integration', () => {
 
   it('should remove code button block after successful execution with removeAfterExecution.when: onSuccess', async () => {
     const result = await evalInObsidian({
-      async callback({ app, intervalMs, lib: { waitUntil }, timeoutMs }) {
-        Reflect.deleteProperty(window, '__removeAfterSuccess');
-
+      async callback({ app, fixtures, intervalMs, lib: { waitUntil }, timeoutMs }) {
         await app.workspace.openLinkText('_int-test-context-notes/remove-after-success', '', false);
         const leaf = app.workspace.getLeaf(false);
         await leaf.setViewState({
@@ -435,7 +433,7 @@ describe('CodeButtonContext integration', () => {
         await waitUntil({
           intervalInMilliseconds: intervalMs,
           async predicate(): Promise<boolean> {
-            const isExecuted = Reflect.get(window, '__removeAfterSuccess') === true;
+            const isExecuted = fixtures.removeAfterSuccess === true;
             const current = await readContent();
             return isExecuted && current !== null && !current.includes('code-button');
           },
@@ -446,7 +444,7 @@ describe('CodeButtonContext integration', () => {
         if (content === null) {
           return { content: '', error: 'File not found' };
         }
-        const isWindowResult = Reflect.get(window, '__removeAfterSuccess') === true;
+        const isWindowResult = fixtures.removeAfterSuccess === true;
         return { content, executed: isWindowResult };
 
         async function readContent(): Promise<null | string> {

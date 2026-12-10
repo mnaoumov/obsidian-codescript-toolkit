@@ -14,7 +14,7 @@ Once you have more than a handful of scripts, the palette gets crowded — every
 
 The folder is the **Invocable scripts folder** setting, resolved under the modules root. In this vault it is `_assets/CodeScriptToolkit/Invocables`.
 
-Which scripts appear, and what each command actually does, is decided by what the script exports — see [Invocable scripts](<./37 Invocable scripts.md>). Notes can be invocable too, via `isInvocable` in their frontmatter ([Markdown files](<../02 What you can load/14 Markdown files.md>)).
+Which scripts appear, and what each command actually does, is decided by what the script exports — see [Invocable scripts](<./37 Invocable scripts.md>). Notes can be invocable too, via `isInvocable` in their properties ([Markdown files](<../02 What you can load/14 Markdown files.md>)).
 
 ## Platform support
 

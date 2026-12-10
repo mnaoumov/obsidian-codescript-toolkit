@@ -29,7 +29,7 @@ beforeAll(async () => {
       import type { App } from 'obsidian';
 
       export async function invoke(app: App): Promise<void> {
-        (window as unknown as Record<string, unknown>)['__scratchInvoked'] = typeof app;
+        Reflect.get(window, '__obsidianIntegrationTesting').fixtures.scratchInvoked = typeof app;
       }
       \`\`\`
     `
@@ -52,8 +52,7 @@ function vaultPath(): string {
 describe('ScratchScript integration', () => {
   it('should run the scratch script without opening its note', async () => {
     const result = await evalInObsidian({
-      async callback({ app, intervalMs, lib: { waitUntil }, pluginId, timeoutMs }) {
-        Reflect.deleteProperty(window, '__scratchInvoked');
+      async callback({ app, fixtures, intervalMs, lib: { waitUntil }, pluginId, timeoutMs }) {
         const activePathBefore = app.workspace.getActiveFile()?.path ?? null;
 
         app.commands.executeCommandById(`${pluginId}:run-scratch-script`);
@@ -61,14 +60,14 @@ describe('ScratchScript integration', () => {
         await waitUntil({
           intervalInMilliseconds: intervalMs,
           message: 'The scratch script must run',
-          predicate: (): boolean => Reflect.get(window, '__scratchInvoked') !== undefined,
+          predicate: (): boolean => fixtures.scratchInvoked !== undefined,
           timeoutInMilliseconds: timeoutMs
         });
 
         return {
           activePathAfter: app.workspace.getActiveFile()?.path ?? null,
           activePathBefore,
-          invokedWith: Reflect.get(window, '__scratchInvoked') as string
+          invokedWith: fixtures.scratchInvoked
         };
       },
       input: { intervalMs: INTERVAL_MS, pluginId: PLUGIN_ID, timeoutMs: TIMEOUT_MS },
@@ -102,12 +101,11 @@ describe('ScratchScript integration', () => {
 
   it('should recreate a deleted note from the template and open it instead of running it', async () => {
     const result = await evalInObsidian({
-      async callback({ app, expectedPath, intervalMs, lib: { waitUntil }, pluginId, timeoutMs }) {
+      async callback({ app, expectedPath, fixtures, intervalMs, lib: { waitUntil }, pluginId, timeoutMs }) {
         const file = app.vault.getFileByPath(expectedPath);
         if (file) {
           await app.fileManager.trashFile(file);
         }
-        Reflect.deleteProperty(window, '__scratchInvoked');
         app.workspace.getLeaf(false).detach();
 
         app.commands.executeCommandById(`${pluginId}:run-scratch-script`);
@@ -121,7 +119,7 @@ describe('ScratchScript integration', () => {
 
         return {
           content: await app.vault.adapter.read(expectedPath),
-          isInvoked: Reflect.get(window, '__scratchInvoked') !== undefined
+          isInvoked: fixtures.scratchInvoked !== undefined
         };
       },
       input: { expectedPath: `${MODULES_ROOT}/${SCRATCH_SCRIPT_PATH}`, intervalMs: INTERVAL_MS, pluginId: PLUGIN_ID, timeoutMs: TIMEOUT_MS },

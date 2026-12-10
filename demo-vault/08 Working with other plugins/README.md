@@ -11,7 +11,7 @@ Most of these notes show both directions: running `CodeScript Toolkit` from that
 | [46 CustomJS](<./46 CustomJS.md>)                                             | Class-based scripts, callable from anywhere                      |
 | [47 Datacore](<./47 Datacore.md>)                                             | `Datacore`'s four code-view flavours, including JSX              |
 | [48 Dataview](<./48 Dataview.md>)                                             | `dataviewjs`, the most widely used scripting surface in Obsidian |
-| [49 Parameterized Dataview queries](<./49 Parameterized Dataview queries.md>) | Frontmatter-driven queries, and `dv.view()` over a real module   |
+| [49 Parameterized Dataview queries](<./49 Parameterized Dataview queries.md>) | Property-driven queries, and `dv.view()` over a real module      |
 | [50 JS Engine](<./50 JS Engine.md>)                                           | Render JS output into a note                                     |
 | [51 Modules](<./51 Modules.md>)                                               | Another module loader, working alongside this one                |
 | [52 QuickAdd](<./52 QuickAdd.md>)                                             | Scripted capture and template choices                            |
