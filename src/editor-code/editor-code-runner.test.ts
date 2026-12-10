@@ -121,8 +121,7 @@ describe('EditorCodeRunner', () => {
   });
 
   it('should give the code app and run it under a path next to the note', async () => {
-    const { app, editor, file, requireStringAsync, runner, showNotice } = createFixture({ content: 'app === globalThis.__testApp' });
-    Object.assign(globalThis, { __testApp: app });
+    const { editor, file, requireStringAsync, runner, showNotice } = createFixture({ content: 'app.vault.getFileByPath(\'Folder/Note.md\') !== null' });
 
     await runner.run({ editor, file, shouldInsertOutput: false });
 
