@@ -217,6 +217,7 @@ export class Plugin extends PluginBase {
 
     this.addChild(
       new PluginSettingsTabComponent({
+        gitHubRepo: 'mnaoumov/obsidian-codescript-toolkit',
         plugin: this,
         pluginSettingsTab
       })

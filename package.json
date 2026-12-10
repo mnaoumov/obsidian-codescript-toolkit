@@ -59,7 +59,7 @@
     "katex": "^0.19.1"
   },
   "dependencies": {
-    "@mnaoumov/obsidian-lib": "^13.1.0",
+    "@mnaoumov/obsidian-lib": "^13.2.0",
     "@mnaoumov/typescript-lib": "^4.2.0"
   },
   "devDependencies": {
