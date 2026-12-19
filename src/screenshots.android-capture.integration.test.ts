@@ -53,12 +53,22 @@ import {
   it
 } from 'vitest';
 
+import { TRUSTED_INVOCABLE_SCRIPTS_FOLDER_KEY } from './vault-scripts/trusted-invocable-scripts-folder-key.ts';
+import { TRUSTED_STARTUP_SCRIPTS_KEY } from './vault-scripts/trusted-startup-scripts-key.ts';
+
 /**
- * The part of the plugin's public surface the setup calls through `app.plugins`.
+ * The plugin's private settings holder, read only by the registration-failure diagnostics.
  */
-interface TrustingPlugin {
-  readonly trustInvocableScriptsFolder: () => Promise<void>;
-  readonly trustStartupScript: () => Promise<void>;
+interface SettingsHoldingPlugin {
+  readonly pluginSettingsComponent?: SettingsHoldingPluginSettingsComponent;
+}
+
+interface SettingsHoldingPluginSettings {
+  readonly getInvocableScriptsFolder: () => string;
+}
+
+interface SettingsHoldingPluginSettingsComponent {
+  readonly settings: SettingsHoldingPluginSettings;
 }
 
 const WIDTH_IN_PIXELS = 900;
@@ -72,6 +82,7 @@ const MODULE_NOTE_PATH = 'Screenshots/Greeting.md';
 const MODULE_PATH = 'Screenshots/greeting.ts';
 
 const SCRIPTS_FOLDER = 'Scripts';
+const STARTUP_SCRIPT_PATH = `${SCRIPTS_FOLDER}/Warm up.ts`;
 
 /**
  * A fragment of the text the first button prints, used to assert the run
@@ -140,49 +151,54 @@ beforeAll(async () => {
 
   const vault = getTemporaryVault();
 
+  // Trusts the scripts folder and the startup script BEFORE the staged
+  // `data.json` reaches the device, as the desktop suite does. Nothing in an
+  // untrusted folder is registered, and the plugin opens its trust prompt as
+  // soon as it sees the untrusted folder. Trusting it afterwards from inside
+  // the setup closure (the plugin's own `trustInvocableScriptsFolder`, not
+  // awaited, then closing every modal) left the scripts unregistered on every
+  // run from 2026-12-09 on: `waitForScriptCommands` timed out and all six tests
+  // were skipped.
+  await evalInObsidian({
+    callback({ app, scriptsFolder, startupScriptPath, startupTrustKey, trustKey }): void {
+      app.saveLocalStorage(trustKey, [scriptsFolder]);
+      app.saveLocalStorage(startupTrustKey, [startupScriptPath]);
+    },
+    input: {
+      scriptsFolder: SCRIPTS_FOLDER,
+      startupScriptPath: STARTUP_SCRIPT_PATH,
+      startupTrustKey: TRUSTED_STARTUP_SCRIPTS_KEY,
+      trustKey: TRUSTED_INVOCABLE_SCRIPTS_FOLDER_KEY
+    },
+    vaultPath: vaultPath()
+  });
+
   vault.populate({
     [`.obsidian/plugins/${PLUGIN_ID}/data.json`]: JSON.stringify({
       invocableScriptsFolder: SCRIPTS_FOLDER,
       modulesRoot: '',
-      startupScriptPath: `${SCRIPTS_FOLDER}/Warm up.ts`
+      startupScriptPath: STARTUP_SCRIPT_PATH
     }),
     [`${SCRIPTS_FOLDER}/Count words.ts`]: 'export function invoke(): void {\n  console.log(app.workspace.getActiveFile()?.basename);\n}\n',
     [`${SCRIPTS_FOLDER}/Insert date.ts`]: 'export function invoke(): void {\n  console.log(new Date().toISOString());\n}\n',
     [`${SCRIPTS_FOLDER}/Rebuild reading queue.ts`]: 'export function invoke(): void {\n  console.log(\'Rebuilt.\');\n}\n',
-    [`${SCRIPTS_FOLDER}/Warm up.ts`]: 'export function invoke(): void {\n  console.log(\'Ready.\');\n}\n',
     [MODULE_NOTE_PATH]: buildModuleNote(),
     [MODULE_PATH]: buildModule(),
     'Projects/Alpha.md': '# Alpha\n',
     'Projects/Beta.md': '# Beta\n',
     'Reading list.md': '# Reading list\n',
+    [STARTUP_SCRIPT_PATH]: 'export function invoke(): void {\n  console.log(\'Ready.\');\n}\n',
     [SUBJECT_NOTE_PATH]: buildSubjectNote()
   });
   await vault.syncToDevice();
 
   setupDiagnostics = await evalInObsidian({
-    async callback({ app, fontSizeInPixels, lib: { useVaultConfig, waitUntil }, pluginId, subjectNotePath }) {
+    async callback({ app, fontSizeInPixels, lib: { useVaultConfig, waitUntil }, subjectNotePath }) {
       // A closure runs inside ONE Appium `execute/sync` call, which WebDriver
       // caps around 30s. A longer wait in here dies as an opaque `script
       // timeout` rather than a readable failure, so keep every wait under it.
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 20_000;
       const SETTLE_DELAY_IN_MILLISECONDS = 1500;
-
-      // Nothing in an untrusted folder is registered, so the plugin asked
-      // about the staged folder as it loaded. Trust it, then close that
-      // prompt, which would otherwise sit in every frame. Not awaited:
-      // registering compiles every script, which outlasts this call's cap,
-      // so `waitForScriptCommands` below polls for it instead.
-      const plugin = app.plugins.getPlugin(pluginId) as null | TrustingPlugin;
-      plugin?.trustInvocableScriptsFolder().catch((error: unknown) => {
-        console.error(error);
-      });
-      // The plugin asked about the staged startup script too; trusting it runs it, as a launch would have.
-      plugin?.trustStartupScript().catch((error: unknown) => {
-        console.error(error);
-      });
-      for (const closeButton of document.querySelectorAll<HTMLElement>('.modal-container .modal-close-button')) {
-        closeButton.click();
-      }
 
       app.changeTheme('obsidian');
 
@@ -204,18 +220,26 @@ beforeAll(async () => {
     },
     input: {
       fontSizeInPixels: MOBILE_FONT_SIZE_IN_PIXELS,
-      pluginId: PLUGIN_ID,
       subjectNotePath: SUBJECT_NOTE_PATH
     },
     vaultPath: vaultPath()
   });
 
-  // No plugin reload here, unlike the desktop suite: on the device the harness
-  // enables the plugin AFTER the vault is synced, so the staged `data.json` is
-  // already in force and the scripts register on their own. Reloading anyway is
-  // worse than redundant — a disable/enable pair mid-session leaves the scripts
-  // unregistered for the rest of the run.
-  //
+  // The plugin reads its settings on load, and on the device it is already
+  // loaded before the vault is synced: on 2026-12-19 the synced `data.json`
+  // named the scripts folder while the running plugin still held the empty
+  // default, so registration found no folder and registered nothing. Reloading
+  // it, as the desktop suite does, puts the staged settings in force. Not
+  // waiting for registration in here: see below.
+  await evalInObsidian({
+    async callback({ app, pluginId }): Promise<void> {
+      await app.plugins.disablePlugin(pluginId);
+      await app.plugins.enablePlugin(pluginId);
+    },
+    input: { pluginId: PLUGIN_ID },
+    vaultPath: vaultPath()
+  });
+
   // Polled from HERE rather than with an in-closure `waitUntil`: registering a
   // script requires it, which compiles it through babel, and the first one in a
   // fresh session also loads babel itself. On a phone that runs past the Appium
@@ -595,7 +619,32 @@ async function waitForScriptCommands(): Promise<void> {
     await sleepInNode({ milliseconds: INTERVAL_IN_MILLISECONDS });
   }
 
-  throw new Error('The staged scripts never registered as commands.');
+  // Says what the plugin saw, so a repeat of the 2026-12-09 failure is
+  // readable instead of a bare timeout.
+  const diagnostics = await evalInObsidian({
+    async callback({ app, pluginId, scriptsFolder, startupTrustKey, trustKey }) {
+      // The plugin's in-memory setting, not the file: on 2026-12-19 `data.json` on the device named the folder while
+      // the running plugin still held the empty default.
+      const plugin = app.plugins.getPlugin(pluginId) as null | SettingsHoldingPlugin;
+      return {
+        isPluginEnabled: app.plugins.enabledPlugins.has(pluginId),
+        openModals: [...document.querySelectorAll('.modal-container .modal-title')].map((title) => title.textContent),
+        scriptsFolderListing: await app.vault.adapter.list(scriptsFolder).catch(String),
+        settingsFolder: plugin?.pluginSettingsComponent?.settings.getInvocableScriptsFolder(),
+        trustedFolders: app.loadLocalStorage(trustKey),
+        trustedStartupScripts: app.loadLocalStorage(startupTrustKey)
+      };
+    },
+    input: {
+      pluginId: PLUGIN_ID,
+      scriptsFolder: SCRIPTS_FOLDER,
+      startupTrustKey: TRUSTED_STARTUP_SCRIPTS_KEY,
+      trustKey: TRUSTED_INVOCABLE_SCRIPTS_FOLDER_KEY
+    },
+    vaultPath: vaultPath()
+  });
+
+  throw new Error(`The staged scripts never registered as commands. ${JSON.stringify(diagnostics)}`);
 }
 
 /**
