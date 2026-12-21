@@ -50,6 +50,14 @@ Hence: any heading that something links to is written kebab-case (`## Migrate-to
 
 **The retired `obsidian-dev-utils` is no longer bundled, and requiring it throws on purpose.** `src/special-modules/retired-library-module.ts` resolves `obsidian-dev-utils` and every `obsidian-dev-utils/...` id as a special module whose require throws an error naming the replacement (`obsidian/<x>` → `@mnaoumov/obsidian-lib/<x>`, anything else → `@mnaoumov/typescript-lib/<x>`). It matches by prefix rather than registering each export, because the package is no longer installed to read the exports from. Do not "fix" that by letting such an id fall through to `node_modules` resolution: a vault that happens to carry its own copy would then load it silently, and every other vault would get a bare "module not found".
 
+## The bundle must stay under 5 MB
+
+The Obsidian Sync Standard plan does not sync a file over 5 MB, so a `main.js` above that breaks the plugin on every other device of such a user, and the community directory reports it as a Releases warning. `Babel` is most of the bundle, and `@mnaoumov/obsidian-dev-toolkit` keeps identifier names in production builds, so 15.6.0 shipped 6.9 MB (15.5.0, built with mangled names, was 4.85 MB).
+
+`scripts/build.ts` therefore takes every piece of `Babel` from ONE pre-minified copy, through a small `esbuild` plugin: `@babel/standalone` resolves to its own `babel.min.js`, and the runtime imports of `@babel/types` and `@babel/core` (only `template` is used) resolve to the copies `@babel/standalone` carries in its `packages` export, instead of a second `Babel` bundled beside it. That brought `main.js` to about 4.6 MB. Type-checking and unit tests still use the real packages; only the bundle changes. Two traps: an `esbuild` `alias` for `@babel/standalone` cannot point at `@babel/standalone/babel.min.js`, because `alias` matches by prefix and rewrites the target again; and `packages.template` is the `@babel/template` namespace, so the `@babel/core` stand-in exports `packages.template.default`, which is what `@babel/core`'s `template` is.
+
+A new runtime import from another `@babel/*` package brings a second `Babel` back: route it through the same plugin, or check the `main.js` size after the build.
+
 ## Testing layout
 
 Five logical `vitest` test groups:
