@@ -21,6 +21,9 @@ const BUTTONS_LINE = 140;
 // session also loads babel-standalone, which is far slower than any warm run.
 const WAIT_TIMEOUT_MS = 15_000;
 const POLL_INTERVAL_MS = 100;
+// A button the previous click's re-render evicted comes back within one scroll; this leaves the run's
+// own wait the rest of the 30 s `Runtime.evaluate` budget.
+const RENDER_TIMEOUT_MS = 5000;
 
 interface ClickButtonResult {
   readonly isRegistered: boolean;
@@ -30,7 +33,7 @@ interface ClickButtonResult {
 
 async function clickButton(caption: string): Promise<ClickButtonResult> {
   return await evalInObsidian({
-    async callback({ app, caption: buttonCaption, commandId, intervalMs, lib: { waitUntil }, obsidianModule, timeoutMs }) {
+    async callback({ app, buttonsLine, caption: buttonCaption, commandId, intervalMs, lib: { waitUntil }, obsidianModule, renderTimeoutMs, timeoutMs }) {
       function block(): HTMLElement | null {
         return [
           ...(app.workspace.getActiveViewOfType(obsidianModule.MarkdownView)?.containerEl
@@ -39,7 +42,26 @@ async function clickButton(caption: string): Promise<ClickButtonResult> {
           .find((candidate) => candidate.textContent.includes(buttonCaption)) ?? null;
       }
 
-      const button = block()?.querySelector<HTMLButtonElement>('button.mod-cta');
+      function findButton(): HTMLButtonElement | null {
+        return block()?.querySelector<HTMLButtonElement>('button.mod-cta') ?? null;
+      }
+
+      // The previous click wrote into the vault, which re-renders the reading view, and reading view keeps
+      // only the sections near the viewport: scroll back to the buttons until this one is rendered again.
+      await waitUntil({
+        intervalInMilliseconds: intervalMs,
+        message: `"${buttonCaption}" to render`,
+        predicate: (): boolean => {
+          if (findButton()) {
+            return true;
+          }
+          app.workspace.getActiveViewOfType(obsidianModule.MarkdownView)?.currentMode.applyScroll(buttonsLine);
+          return false;
+        },
+        timeoutInMilliseconds: renderTimeoutMs
+      });
+
+      const button = findButton();
       if (!button) {
         throw new Error(`Button not found: ${buttonCaption}`);
       }
@@ -74,7 +96,7 @@ async function clickButton(caption: string): Promise<ClickButtonResult> {
         output: output.slice(-RESULT_TAIL_LENGTH)
       };
     },
-    input: { caption, commandId: COMMAND_ID, intervalMs: POLL_INTERVAL_MS, timeoutMs: WAIT_TIMEOUT_MS },
+    input: { buttonsLine: BUTTONS_LINE, caption, commandId: COMMAND_ID, intervalMs: POLL_INTERVAL_MS, renderTimeoutMs: RENDER_TIMEOUT_MS, timeoutMs: WAIT_TIMEOUT_MS },
     vaultPath: vaultPath()
   });
 }
