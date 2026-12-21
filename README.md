@@ -1,10 +1,10 @@
 # CodeScript Toolkit
 
-> formerly known as `Fix Require Modules`, see [Rebranding](#rebranding) section for more details
-
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-codescript-toolkit)](https://github.com/mnaoumov/obsidian-codescript-toolkit/releases) [![Obsidian downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json&query=%24%5B%27fix-require-modules%27%5D.downloads&label=Obsidian%20downloads)](https://community.obsidian.md/plugins/fix-require-modules) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-codescript-toolkit?label=Obsidian)](https://github.com/mnaoumov/obsidian-codescript-toolkit/blob/main/manifest.json) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-codescript-toolkit)
 
 Run JavaScript and TypeScript from code buttons in notes, commands, hotkeys and startup scripts, and `require` vault modules, `npm` packages and Node built-ins.
+
+> formerly known as `Fix Require Modules`, see [Rebranding](#rebranding) section for more details
 
 <!-- markdownlint-disable MD033 -->
 
