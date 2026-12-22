@@ -3,10 +3,12 @@ import type { App } from 'obsidian';
 import type { Promisable } from 'type-fest';
 import type { Mock } from 'vitest';
 
+import { FILE_SYSTEM_TIMEOUT_MESSAGE } from '@mnaoumov/obsidian-lib/file-system-timeout';
 import { AsyncEvents } from '@mnaoumov/typescript-lib/async-events';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import {
+  afterEach,
   beforeEach,
   describe,
   expect,
@@ -17,7 +19,10 @@ import {
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
 import type { ScriptManager } from '../vault-scripts/script.ts';
 
-import { ScriptFolderWatcherComponentBase } from './script-folder-watcher.ts';
+import {
+  ScriptFolderWatcherComponentBase,
+  TIMED_OUT_REGISTRATION_DELAY_IN_MILLISECONDS
+} from './script-folder-watcher.ts';
 
 class TestScriptFolderWatcherComponent extends ScriptFolderWatcherComponentBase {
   public startWatcherMock = vi.fn<(onChange: () => Promise<void>) => Promisable<boolean>>().mockResolvedValue(false);
@@ -168,6 +173,52 @@ describe('ScriptFolderWatcher', () => {
 
       // The cleanups registered during register2 invoke stopWatcher when the component unloads.
       expect(watcher.stopWatcherMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('a vault too busy to read', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('should load, and register the scripts a minute later', async () => {
+      watcher.startWatcherMock.mockResolvedValue(true);
+      registerInvocableScriptsMock.mockRejectedValueOnce(new Error(FILE_SYSTEM_TIMEOUT_MESSAGE));
+      await watcher.loadWithPromises();
+      expect(registerInvocableScriptsMock).toHaveBeenCalledOnce();
+
+      await vi.advanceTimersByTimeAsync(TIMED_OUT_REGISTRATION_DELAY_IN_MILLISECONDS);
+      expect(registerInvocableScriptsMock).toHaveBeenCalledTimes(2);
+
+      await vi.advanceTimersByTimeAsync(TIMED_OUT_REGISTRATION_DELAY_IN_MILLISECONDS);
+      expect(registerInvocableScriptsMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('should start watching a minute later when the folder could not be looked up', async () => {
+      watcher.startWatcherMock.mockRejectedValueOnce(new Error(FILE_SYSTEM_TIMEOUT_MESSAGE));
+      await watcher.loadWithPromises();
+
+      await vi.advanceTimersByTimeAsync(TIMED_OUT_REGISTRATION_DELAY_IN_MILLISECONDS);
+      expect(watcher.startWatcherMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('should not try again once unloaded', async () => {
+      watcher.startWatcherMock.mockRejectedValue(new Error(FILE_SYSTEM_TIMEOUT_MESSAGE));
+      await watcher.loadWithPromises();
+      watcher.unload();
+      await watcher['applyNewSettings']();
+
+      await vi.advanceTimersByTimeAsync(TIMED_OUT_REGISTRATION_DELAY_IN_MILLISECONDS);
+      expect(watcher.startWatcherMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('should still report any other failure', async () => {
+      watcher.startWatcherMock.mockRejectedValue(new Error('No permission'));
+      await expect(watcher['applyNewSettings']()).rejects.toThrow('No permission');
     });
   });
 

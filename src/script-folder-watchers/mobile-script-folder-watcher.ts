@@ -1,5 +1,9 @@
 import type { App } from 'obsidian';
 
+import {
+  isFileSystemTimeoutError,
+  retryOnFileSystemTimeout
+} from '@mnaoumov/obsidian-lib/file-system-timeout';
 import { convertAsyncToSync } from '@mnaoumov/typescript-lib/async';
 
 import { ScriptFolderWatcherComponentBase } from './script-folder-watcher.ts';
@@ -43,14 +47,20 @@ export class ScriptFolderWatcherMobileComponent extends ScriptFolderWatcherCompo
   }
 
   private async checkFile(app: App, file: string): Promise<ModificationEntry> {
-    const stat = await app.vault.adapter.stat(file);
+    const stat = await retryOnFileSystemTimeout({
+      operationFunction: () => app.vault.adapter.stat(file),
+      operationName: `Check ${file} for changes`
+    });
     /* v8 ignore start -- stat returns null only for non-existent files which are filtered by the list call. */
     let modificationTime = stat?.mtime ?? 0;
     /* v8 ignore stop */
     let isUpdated = this.modificationTimes.get(file) !== modificationTime;
 
     if (stat?.type === 'folder') {
-      const listedFiles = await app.vault.adapter.list(file);
+      const listedFiles = await retryOnFileSystemTimeout({
+        operationFunction: () => app.vault.adapter.list(file),
+        operationName: `List ${file}`
+      });
 
       for (const subFile of [...listedFiles.files, ...listedFiles.folders]) {
         const subFileModificationEntry = await this.checkFile(app, subFile);
@@ -72,9 +82,17 @@ export class ScriptFolderWatcherMobileComponent extends ScriptFolderWatcherCompo
       return;
     }
 
-    const modificationEntry = await this.checkFile(this.app, this.pluginSettingsComponent.settings.getInvocableScriptsFolder());
-    if (modificationEntry.isChanged) {
-      await onChange();
+    try {
+      const modificationEntry = await this.checkFile(this.app, this.pluginSettingsComponent.settings.getInvocableScriptsFolder());
+      if (modificationEntry.isChanged) {
+        await onChange();
+      }
+    } catch (error) {
+      if (!isFileSystemTimeoutError(error)) {
+        throw error;
+      }
+      // The next check goes on watching. It has to report a change, because a part of the folder already checked is not reported again.
+      this.modificationTimes.clear();
     }
 
     this.timeoutId = window.setTimeout(

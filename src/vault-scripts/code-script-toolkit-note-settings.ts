@@ -1,6 +1,7 @@
 import type { App } from 'obsidian';
 
 import { isMarkdownFile } from '@mnaoumov/obsidian-lib/file-system';
+import { retryOnFileSystemTimeout } from '@mnaoumov/obsidian-lib/file-system-timeout';
 import { parseFrontmatter } from '@mnaoumov/obsidian-lib/frontmatter';
 import { getFrontmatterSafe } from '@mnaoumov/obsidian-lib/metadata-cache';
 
@@ -25,7 +26,10 @@ export async function getCodeScriptToolkitNoteSettings(app: App, path: string): 
     return frontmatter.codeScriptToolkit ?? new CodeScriptToolkitNoteSettings();
   }
 
-  const content = await app.vault.adapter.read(path);
+  const content = await retryOnFileSystemTimeout({
+    operationFunction: () => app.vault.adapter.read(path),
+    operationName: `Read ${path}`
+  });
   return getCodeScriptToolkitNoteSettingsFromContent(content);
 }
 
