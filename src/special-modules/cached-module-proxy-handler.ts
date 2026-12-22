@@ -7,10 +7,10 @@ export class CachedModuleProxyHandler implements ProxyHandler<object> {
     noop();
   }
 
-  public apply(_target: object, thisArgument: unknown, argumentArray?: unknown[]): unknown {
+  public apply(_target: object, thisArgument: unknown, argumentArray: unknown[] = []): unknown {
     type ApplyTarget = (this: unknown, ...$arguments: unknown[]) => unknown;
     const cachedModule = this.cachedModuleFunction();
-    return typeof cachedModule === 'function' ? Reflect.apply(cachedModule as ApplyTarget, thisArgument, argumentArray ?? []) : undefined;
+    return typeof cachedModule === 'function' ? Reflect.apply(cachedModule as ApplyTarget, thisArgument, argumentArray) : undefined;
   }
 
   public construct(_target: object, argumentArray: unknown[], newTarget: unknown): object {
