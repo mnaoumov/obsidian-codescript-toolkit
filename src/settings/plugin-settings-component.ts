@@ -42,9 +42,7 @@ export class PluginSettingsComponent extends PluginSettingsComponentBase<PluginS
     this.app = params.app;
   }
 
-  public parseDefaultCodeButtonConfig(yaml?: string): null | Partial<CodeButtonBlockConfig> {
-    yaml ??= this.settings.defaultCodeButtonConfig;
-
+  public parseDefaultCodeButtonConfig(yaml: string = this.settings.defaultCodeButtonConfig): null | Partial<CodeButtonBlockConfig> {
     if (!yaml) {
       return {};
     }
