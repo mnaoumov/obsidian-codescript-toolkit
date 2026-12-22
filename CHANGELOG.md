@@ -56,7 +56,7 @@ This release has 1 new feature. 1 maintenance commit (tests, build, CI, refactor
 
 ### New
 
-- **invocable scripts:** ask before running the Invocable Scripts Folder on a device. Registering a script runs it, so a file synced into that folder used to run without being invoked. Until you trust the folder on this device, nothing in it is registered or invoked, and another device or another folder asks again (#64)
+- **invocable scripts:** ask before running the Invocable Scripts Folder on a device. Registering a script runs it, so a file synced into that folder used to run without being invoked. Until you trust the folder on this device, nothing in it is registered or invoked, and another device or another folder asks again ([#64](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/64))
 
 ## 15.2.1
 
@@ -68,7 +68,7 @@ This release has 1 fix and 2 documentation changes. 2 maintenance commits (tests
 
 ### Documentation
 
-- warn that registering an invocable script runs it (#64)
+- warn that registering an invocable script runs it ([#64](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/64))
 - **changelog:** regroup the published release notes for readers
 
 ## 15.2.0
@@ -120,7 +120,7 @@ This release has 1 fix. 1 maintenance commit (tests, build, CI, refactoring, dep
 
 ### Fixed
 
-- \[BUG\] Please Reopen #62 (#63)
+- \[BUG\] Please Reopen #62 ([#63](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/63))
 
 ## 15.0.1
 
@@ -128,7 +128,7 @@ This release has 1 fix and 2 documentation changes. 5 maintenance commits (tests
 
 ### Fixed
 
-- \[BUG\] Concatenating node_module Paths (#62)
+- \[BUG\] Concatenating node_module Paths ([#62](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/62))
 
 ### Documentation
 
@@ -406,7 +406,7 @@ This release has 1 new feature.
 
 ### New
 
-- \[FR\] Allow startup scripts to run before workspace (#54)
+- \[FR\] Allow startup scripts to run before workspace ([#54](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/54))
 
 ## 13.3.6
 
@@ -466,7 +466,7 @@ This release has 1 new feature.
 
 ### New
 
-- \[FR\] Allow opting out of `Babel` transpilation for (#55)
+- \[FR\] Allow opting out of `Babel` transpilation for ([#55](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/55))
 
 ## 13.1.9
 
@@ -672,7 +672,7 @@ This release has 1 fix and 1 documentation change.
 
 ### Fixed
 
-- **invocable scripts:** a change in the Invocable Scripts Folder no longer fails at random while the file is still being written, for example during a Git commit or a sync. The plugin retries the reload a few times before reporting an error (#42)
+- **invocable scripts:** a change in the Invocable Scripts Folder no longer fails at random while the file is still being written, for example during a Git commit or a sync. The plugin retries the reload a few times before reporting an error ([#42](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/42))
 
 ### Documentation
 
@@ -777,7 +777,7 @@ This release has 1 fix and 1 documentation change. Maintenance commits (linting,
 
 ### Fixed
 
-- **code buttons:** a code button whose block cannot be uniquely identified in its note, such as one rendered by another plugin, now runs instead of showing an error. Only the `removeAfterExecution` option needs to find the block, and it now reports when it cannot (#35)
+- **code buttons:** a code button whose block cannot be uniquely identified in its note, such as one rendered by another plugin, now runs instead of showing an error. Only the `removeAfterExecution` option needs to find the block, and it now reports when it cannot ([#35](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/35))
 
 ### Documentation
 
@@ -789,7 +789,7 @@ This release has 1 new feature.
 
 ### New
 
-- **code buttons:** a default code-button config in the plugin settings, applied to every code button that does not set an option itself (#34)
+- **code buttons:** a default code-button config in the plugin settings, applied to every code button that does not set an option itself ([#34](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/34))
 
 ## 11.1.7
 
@@ -805,11 +805,11 @@ This release has maintenance changes only. 1 maintenance commit (tests, build, C
 
 ## 11.1.5
 
-- Add transform-export-namespace-from (#30)
+- Add transform-export-namespace-from ([#30](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/30))
 
 ## 11.1.4
 
-- Fix requiring electron modules (#27)
+- Fix requiring electron modules ([#27](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/27))
 
 ## 11.1.3
 
@@ -821,7 +821,7 @@ This release has maintenance changes only. 1 maintenance commit (tests, build, C
 
 ## 11.1.1
 
-- Update libs (#26)
+- Update libs ([#26](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/26))
 
 ## 11.1.0
 
@@ -951,16 +951,16 @@ This release has maintenance changes only. 1 maintenance commit (tests, build, C
 
 ## 8.22.0
 
-- Pass parentPath to requireAsync (#22)
+- Pass parentPath to requireAsync ([#22](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/22))
 
 ## 8.21.1
 
-- Handle nested require calls (#22)
-- Escape button captions into valid temp file names (#22)
+- Handle nested require calls ([#22](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/22))
+- Escape button captions into valid temp file names ([#22](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/22))
 
 ## 8.21.0
 
-- Allow invocable md scripts (#21)
+- Allow invocable md scripts ([#21](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/21))
 
 ## 8.20.1
 
@@ -969,12 +969,12 @@ This release has maintenance changes only. 1 maintenance commit (tests, build, C
 ## 8.20.0
 
 - Fix wrong mobile support doc
-- Add sourceFile (#20)
+- Add sourceFile ([#20](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/20))
 
 ## 8.19.0
 
 - Rename `Refresh Any View`
-- Add raw mode (#19)
+- Add raw mode ([#19](https://github.com/mnaoumov/obsidian-codescript-toolkit/issues/19))
 
 ## 8.18.3
 
