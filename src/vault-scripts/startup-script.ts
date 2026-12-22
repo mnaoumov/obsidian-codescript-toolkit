@@ -2,6 +2,7 @@ import type { PluginNoticeComponent } from '@mnaoumov/obsidian-lib/components/pl
 import type { Promisable } from 'type-fest';
 
 import { LayoutReadyComponent } from '@mnaoumov/obsidian-lib/components/layout-ready-component';
+import { retryOnFileSystemTimeout } from '@mnaoumov/obsidian-lib/file-system-timeout';
 import { invokeAsyncSafely } from '@mnaoumov/typescript-lib/async';
 import { App } from 'obsidian';
 
@@ -155,7 +156,11 @@ export class StartupScriptComponent extends LayoutReadyComponent {
       return null;
     }
 
-    if (!await this.app.vault.exists(startupScriptPath)) {
+    const isPresent = await retryOnFileSystemTimeout({
+      operationFunction: () => this.app.vault.exists(startupScriptPath),
+      operationName: `Look for ${startupScriptPath}`
+    });
+    if (!isPresent) {
       const message = `Startup script not found: ${startupScriptPath}`;
       this.pluginNoticeComponent.showNotice(message);
       console.error(message);

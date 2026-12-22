@@ -5,6 +5,7 @@ import type {
 } from 'obsidian';
 import type { Mock } from 'vitest';
 
+import { FILE_SYSTEM_TIMEOUT_MESSAGE } from '@mnaoumov/obsidian-lib/file-system-timeout';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import {
   beforeEach,
@@ -194,6 +195,27 @@ describe('ScriptFolderWatcherMobile', () => {
       await vi.advanceTimersByTimeAsync(CHECKING_INTERVAL_IN_SECONDS * 1000);
 
       expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('should go on watching after a check the vault was too busy for, and report a change then', async () => {
+      const onChange = vi.fn().mockResolvedValue(undefined);
+      await watcher['startWatcher'](onChange);
+      onChange.mockClear();
+
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      statMock.mockRejectedValue(new Error(FILE_SYSTEM_TIMEOUT_MESSAGE));
+      const RETRIES_IN_MILLISECONDS = 8000;
+      await vi.advanceTimersByTimeAsync(CHECKING_INTERVAL_IN_SECONDS * 1000 + RETRIES_IN_MILLISECONDS);
+      expect(onChange).not.toHaveBeenCalled();
+
+      statMock.mockResolvedValue({ ctime: 0, mtime: 0, size: 0, type: 'folder' });
+      await vi.advanceTimersByTimeAsync(CHECKING_INTERVAL_IN_SECONDS * 1000);
+      expect(onChange).toHaveBeenCalledOnce();
+    });
+
+    it('should report any other failure of a check', async () => {
+      statMock.mockRejectedValue(new Error('No permission'));
+      await expect(watcher['startWatcher'](vi.fn().mockResolvedValue(undefined))).rejects.toThrow('No permission');
     });
 
     it('should recursively check subfiles and subfolders', async () => {

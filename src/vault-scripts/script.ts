@@ -3,6 +3,7 @@ import type { PluginNoticeComponent } from '@mnaoumov/obsidian-lib/components/pl
 import type { App } from 'obsidian';
 import type { Promisable } from 'type-fest';
 
+import { retryOnFileSystemTimeout } from '@mnaoumov/obsidian-lib/file-system-timeout';
 import { selectItem } from '@mnaoumov/obsidian-lib/modals/select-item';
 import { invokeAsyncSafely } from '@mnaoumov/typescript-lib/async';
 import {
@@ -138,7 +139,11 @@ export class ScriptManager {
       return;
     }
 
-    if (!await this.app.vault.adapter.exists(invocableScriptsFolder)) {
+    const isFolderPresent = await retryOnFileSystemTimeout({
+      operationFunction: () => this.app.vault.adapter.exists(invocableScriptsFolder),
+      operationName: `Look for ${invocableScriptsFolder}`
+    });
+    if (!isFolderPresent) {
       const message = `Invocable scripts folder not found: ${invocableScriptsFolder}`;
       this.pluginNoticeComponent.showNotice(message);
       console.error(message);
@@ -173,7 +178,11 @@ async function getAllScriptPaths(params: GetAllScriptPathsParams): Promise<strin
   const { app, folder, scriptsFolder } = params;
   const adapter = app.vault.adapter;
   const files: string[] = [];
-  const listedFiles = await adapter.list(join(scriptsFolder, folder));
+  const folderPath = join(scriptsFolder, folder);
+  const listedFiles = await retryOnFileSystemTimeout({
+    operationFunction: () => adapter.list(folderPath),
+    operationName: `List ${folderPath}`
+  });
   for (const fileName of getSortedBaseNames(listedFiles.files)) {
     const path = join(scriptsFolder, folder, fileName);
     const lowerCasedFileName = fileName.toLowerCase();

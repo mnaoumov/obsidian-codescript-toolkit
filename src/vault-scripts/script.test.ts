@@ -3,6 +3,7 @@ import type { PluginNoticeComponent } from '@mnaoumov/obsidian-lib/components/pl
 import type { App } from 'obsidian';
 import type { Mock } from 'vitest';
 
+import { FILE_SYSTEM_TIMEOUT_MESSAGE } from '@mnaoumov/obsidian-lib/file-system-timeout';
 import { noop } from '@mnaoumov/typescript-lib/function';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
@@ -189,6 +190,23 @@ describe('ScriptManager', () => {
       expect(scriptRegistry.registerScript).toHaveBeenCalledTimes(2);
       expect(scriptRegistry.registerScript).toHaveBeenCalledWith('hello.js');
       expect(scriptRegistry.registerScript).toHaveBeenCalledWith('world.ts');
+    });
+
+    it('should read the folder again when the vault was too busy', async () => {
+      vi.useFakeTimers();
+      try {
+        mockPluginSettingsComponent.settings.getInvocableScriptsFolder.mockReturnValue('scripts');
+        mockApp.vault.adapter.exists.mockRejectedValueOnce(new Error(FILE_SYSTEM_TIMEOUT_MESSAGE)).mockResolvedValue(true);
+        mockApp.vault.adapter.list.mockRejectedValueOnce(new Error(FILE_SYSTEM_TIMEOUT_MESSAGE)).mockResolvedValue({ files: ['scripts/hello.js'], folders: [] });
+
+        const registration = scriptManager.registerInvocableScripts();
+        await vi.runAllTimersAsync();
+        await registration;
+
+        expect(scriptRegistry.registerScript).toHaveBeenCalledExactlyOnceWith('hello.js');
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('should register invocable markdown files', async () => {

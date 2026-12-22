@@ -11,6 +11,7 @@ import { CommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/command-
 import { GlobalCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/global-command-handler';
 import { ComponentEx } from '@mnaoumov/obsidian-lib/components/component-ex';
 import { isMarkdownFile } from '@mnaoumov/obsidian-lib/file-system';
+import { retryOnFileSystemTimeout } from '@mnaoumov/obsidian-lib/file-system-timeout';
 import {
   ErrorWrapper,
   printError
@@ -359,7 +360,12 @@ export class ScriptRegistryComponent extends ComponentEx {
 
   private async getScriptOrCommand(relativeScriptPath: string): Promise<ScriptOrCommand> {
     let vaultScriptPath = join(this.pluginSettingsComponent.settings.getInvocableScriptsFolder(), relativeScriptPath);
-    if (!(await this.app.vault.adapter.exists(vaultScriptPath))) {
+    const scriptFilePath = vaultScriptPath;
+    const isPresent = await retryOnFileSystemTimeout({
+      operationFunction: () => this.app.vault.adapter.exists(scriptFilePath),
+      operationName: `Look for ${scriptFilePath}`
+    });
+    if (!isPresent) {
       throw new Error(`Script not found: '${relativeScriptPath}'.`);
     }
 
