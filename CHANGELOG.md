@@ -700,11 +700,12 @@ This release has 1 new feature, 2 fixes and 4 documentation changes. 1 maintenan
 
 ## 11.2.10
 
-This release has 1 documentation change.
+This release has 2 documentation changes.
 
 ### Documentation
 
 - migrate to async
+- correct the method names in the code button example ([#29](https://github.com/mnaoumov/obsidian-codescript-toolkit/pull/29), thanks @ru-van-urk)
 
 ## 11.2.9
 
