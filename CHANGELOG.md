@@ -205,7 +205,7 @@ This release has 1 fix.
 
 ### Fixed
 
-- **watcher:** load `node`:fs on demand behind Platform.isDesktop
+- **watcher:** load `node:fs` on demand behind Platform.isDesktop
 
 ## 13.7.2
 
