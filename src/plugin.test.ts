@@ -7,7 +7,6 @@ import type {
   PluginManifest
 } from 'obsidian';
 
-import { OpenBugReportCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/open-bug-report-command-handler';
 import { ComponentEx } from '@mnaoumov/obsidian-lib/components/component-ex';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
@@ -189,9 +188,13 @@ const manifest: PluginManifest = {
   version: '1.0.0'
 };
 
+interface GitHubRepoHost {
+  readonly getGitHubRepo: () => string;
+}
+
 describe('Plugin', () => {
   const EXPECTED_ADD_CHILD_COUNT = 11;
-  const EXPECTED_COMMAND_HANDLER_COUNT = 16;
+  const EXPECTED_COMMAND_HANDLER_COUNT = 15;
 
   let app: AppOriginal;
 
@@ -228,6 +231,10 @@ describe('Plugin', () => {
     expect(addChildSpy).toHaveBeenCalledTimes(EXPECTED_ADD_CHILD_COUNT);
   });
 
+  it('should name its GitHub repository, so the base registers the community commands', () => {
+    expect(castTo<GitHubRepoHost>(Plugin.prototype).getGitHubRepo()).toBe('mnaoumov/obsidian-codescript-toolkit');
+  });
+
   it('should register the command handlers on the shared command handler component', async () => {
     const plugin = createPlugin();
 
@@ -239,7 +246,6 @@ describe('Plugin', () => {
     const commandHandlerFactory = vi.mocked(registerCommandHandlers).mock.calls[0]?.[0];
     const commandHandlers = commandHandlerFactory?.();
     expect(commandHandlers).toHaveLength(EXPECTED_COMMAND_HANDLER_COUNT);
-    expect(commandHandlers).toEqual(expect.arrayContaining([expect.any(OpenBugReportCommandHandler)]));
   });
 
   it('should expose the settings component it added as a child', async () => {
