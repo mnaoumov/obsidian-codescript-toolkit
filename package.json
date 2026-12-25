@@ -81,7 +81,7 @@
     "@mnaoumov/obsidian-dev-toolkit": "^19.3.0",
     "@mnaoumov/typescript-dev-toolkit": "^16.1.0",
     "@mnaoumov/typescript-test-toolkit": "^1.2.0",
-    "@obsidian-typings/obsidian-public-latest": "^6.66.0",
+    "@obsidian-typings/obsidian-public-latest": "^6.69.0",
     "@resvg/resvg-js": "^2.6.2",
     "@total-typescript/ts-reset": "^0.6.1",
     "@types/node": "^26.6.12",

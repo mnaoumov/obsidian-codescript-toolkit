@@ -1090,7 +1090,7 @@ export abstract class RequireHandlerComponentBase extends ComponentEx implements
     if (typeof exportsNode === 'string') {
       let path = exportsNode;
 
-      if (!path.contains(MODULE_NAME_SEPARATOR)) {
+      if (!path.includes(MODULE_NAME_SEPARATOR)) {
         path = join(path, MODULE_NAME_SEPARATOR);
       }
 
