@@ -57,11 +57,10 @@
     },
     "glob": "^15.0.9",
     "katex": "^0.19.1",
-    "obsidian-integration-testing": "$obsidian-integration-testing",
     "parse5": "^8.1.1"
   },
   "dependencies": {
-    "@mnaoumov/obsidian-lib": "^14.1.0",
+    "@mnaoumov/obsidian-lib": "^15.1.0",
     "@mnaoumov/typescript-lib": "^4.2.1"
   },
   "devEngines": {
@@ -79,7 +78,7 @@
     "@babel/traverse": "^8.1.8",
     "@babel/types": "^8.1.8",
     "@commitlint/cli": "^21.3.0",
-    "@mnaoumov/obsidian-dev-toolkit": "^19.1.0",
+    "@mnaoumov/obsidian-dev-toolkit": "^19.3.0",
     "@mnaoumov/typescript-dev-toolkit": "^16.1.0",
     "@mnaoumov/typescript-test-toolkit": "^1.2.0",
     "@obsidian-typings/obsidian-public-latest": "^6.66.0",
