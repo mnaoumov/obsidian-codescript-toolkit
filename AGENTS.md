@@ -84,6 +84,10 @@ Known flake: on 2026-08-09 one demo-vault run failed 3 of 43 with CDP `ECONNREFU
 
 Integration tests run the built `dist/build` bundle, not `node_modules`: **`npm run build` before running them**, or the suite silently exercises a stale build.
 
+### A call into Obsidian's internal API needs a desktop test
+
+A unit test mocks the internal API, so it keeps passing after Obsidian removes the method. The hotkeys `Configure` button called `updateHotkeyVisibility`, which Obsidian 1.13 dropped, and only a click in the real app showed it. `plugin-settings-tab.desktop.integration.test.ts` now makes that click. The second guard is `@obsidian-typings/obsidian-public-latest`: it describes one Obsidian version, so keep it on the version `minAppVersion` follows, and a removed method becomes a compile error.
+
 ### In-flight loads, cycles and the request graph
 
 A module's cache entry stays `loaded: false` for the whole of its load, and seeing that flag alone does not tell you whether the require is a cycle. So `requireAsync` keys each top-level load by its resolved id in `inFlightLoads`. A second require of that id waits for the same promise, without a time limit, unless it is a cycle. A failed load rejects every waiter with that load's own error, and it leaves no cache entry behind.
