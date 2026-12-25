@@ -365,8 +365,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
                   .setTooltip('Configure hotkeys')
                   .onClick(() => {
                     const hotkeysTab = this.app.setting.openTabById('hotkeys');
-                    hotkeysTab.searchComponent.setValue(`${this.pluginName}:`);
-                    hotkeysTab.updateHotkeyVisibility();
+                    hotkeysTab.setQuery(`${this.pluginName}:`);
                   })
               );
             }

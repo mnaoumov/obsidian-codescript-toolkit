@@ -511,12 +511,8 @@ describe('PluginSettingsTab', () => {
     });
 
     it('should invoke hotkeys button onClick handler that opens hotkeys tab', () => {
-      const mockSetValue = vi.fn();
-      const mockUpdateHotkeyVisibility = vi.fn();
-      const mockOpenTabById = vi.fn().mockReturnValue({
-        searchComponent: { setValue: mockSetValue },
-        updateHotkeyVisibility: mockUpdateHotkeyVisibility
-      });
+      const mockSetQuery = vi.fn();
+      const mockOpenTabById = vi.fn().mockReturnValue({ setQuery: mockSetQuery });
 
       const tabWithMock = createTab({ openTabById: mockOpenTabById });
 
@@ -532,8 +528,7 @@ describe('PluginSettingsTab', () => {
       hotkeysClickHandler?.();
 
       expect(mockOpenTabById).toHaveBeenCalledWith('hotkeys');
-      expect(mockSetValue).toHaveBeenCalledWith('CodeScript Toolkit:');
-      expect(mockUpdateHotkeyVisibility).toHaveBeenCalled();
+      expect(mockSetQuery).toHaveBeenCalledWith('CodeScript Toolkit:');
     });
 
     it('should invoke reset button onClick handler that calls editAndSave and display', () => {
@@ -765,10 +760,7 @@ describe('PluginSettingsTab', () => {
   });
 
   function createTab(params: CreateTabParams = {}): PluginSettingsTab {
-    const openTabById = params.openTabById ?? vi.fn().mockReturnValue({
-      searchComponent: { setValue: vi.fn() },
-      updateHotkeyVisibility: vi.fn()
-    });
+    const openTabById = params.openTabById ?? vi.fn().mockReturnValue({ setQuery: vi.fn() });
 
     const app = App.createConfigured__().asOriginalType__();
     castTo<AppWithSetting>(app).setting = { openTabById };
