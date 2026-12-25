@@ -1,3 +1,4 @@
+import type { MarkdownPostProcessorRegistrar } from '@mnaoumov/obsidian-lib/markdown-post-processor-registrar';
 import type {
   Cm5EditorConfiguration,
   Cm5Mode,
@@ -6,8 +7,14 @@ import type {
   Grammar,
   PrismModule
 } from '@obsidian-typings/obsidian-public-latest';
+import type { MarkdownPostProcessorContext } from 'obsidian';
 
+import {
+  registerAsyncErrorEventHandler,
+  startAsyncErrorIgnoreContext
+} from '@mnaoumov/typescript-lib/error';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
+import { ensureNonNullable } from '@mnaoumov/typescript-lib/type-guards';
 import {
   beforeEach,
   describe,
@@ -23,8 +30,11 @@ import {
 
 interface Mocks {
   readonly getMode: ReturnType<typeof createGetModeMock>;
+  readonly highlightElement: ReturnType<typeof vi.fn<PrismModule['highlightElement']>>;
   readonly modes: CodeMirrorModule['modes'];
+  readonly postProcess: (this: void, element: HTMLElement) => Promise<void>;
   readonly prism: PrismModule;
+  readonly registerMarkdownPostProcessor: MarkdownPostProcessorRegistrar['registerMarkdownPostProcessor'];
 }
 
 const { loadPrismMock } = vi.hoisted(() => ({
@@ -35,6 +45,7 @@ vi.mock('@obsidian-typings/obsidian-public-latest/implementations', () => ({
   loadPrism: loadPrismMock
 }));
 
+const FENCE_CODE = 'const x = 1;';
 const TYPESCRIPT_GRAMMAR: Grammar = { keyword: /\bconst\b/ };
 
 describe('CODE_SCRIPT_BLOCK_LANGUAGE', () => {
@@ -50,7 +61,7 @@ describe('CodeScriptCodeHighlighterComponent', () => {
   beforeEach(() => {
     mocks = createMocks();
     mocks.prism.languages['typescript'] = TYPESCRIPT_GRAMMAR;
-    component = new CodeScriptCodeHighlighterComponent();
+    component = new CodeScriptCodeHighlighterComponent({ registerMarkdownPostProcessor: mocks.registerMarkdownPostProcessor });
   });
 
   describe('onloadAsync', () => {
@@ -69,29 +80,90 @@ describe('CodeScriptCodeHighlighterComponent', () => {
       expect(mocks.getMode).toHaveBeenCalledWith(config, 'text/typescript');
     });
 
-    it('should alias the code-script Prism language to typescript', async () => {
+    it('should not load Prism', async () => {
       await component.loadWithPromises();
 
-      expect(mocks.prism.languages[CODE_SCRIPT_BLOCK_LANGUAGE]).toBe(TYPESCRIPT_GRAMMAR);
+      expect(loadPrismMock).not.toHaveBeenCalled();
     });
 
-    it('should throw when the typescript Prism language is not registered', async () => {
-      delete mocks.prism.languages['typescript'];
-
-      await expect(component.loadWithPromises()).rejects.toMatchObject({
-        errors: [expect.objectContaining({ message: 'Prism language "typescript" is not registered.' })]
-      });
-    });
-
-    it('should remove the editor mode and the Prism language when unloaded', async () => {
+    it('should remove the editor mode when unloaded', async () => {
       await component.loadWithPromises();
 
       component.unload();
 
       // eslint-disable-next-line unicorn/no-computed-property-existence-check -- The key is a constant module identifier, and the check is on a mock registry object.
       expect(CODE_SCRIPT_BLOCK_LANGUAGE in mocks.modes).toBe(false);
+    });
+  });
+
+  describe('post-processor', () => {
+    it('should not load Prism for an element without a code-script fence', async () => {
+      await component.loadWithPromises();
+
+      await mocks.postProcess(createSection('typescript'));
+
+      expect(loadPrismMock).not.toHaveBeenCalled();
+    });
+
+    it('should alias the code-script Prism language to typescript and highlight the fence', async () => {
+      await component.loadWithPromises();
+      const sectionEl = createSection(CODE_SCRIPT_BLOCK_LANGUAGE);
+
+      await mocks.postProcess(sectionEl);
+
+      expect(mocks.prism.languages[CODE_SCRIPT_BLOCK_LANGUAGE]).toBe(TYPESCRIPT_GRAMMAR);
+      expect(mocks.highlightElement.mock.calls).toEqual([[sectionEl.querySelector(':scope code')]]);
+    });
+
+    it('should register the language once and highlight every fence rendered meanwhile', async () => {
+      await component.loadWithPromises();
+
+      await Promise.all([
+        mocks.postProcess(createSection(CODE_SCRIPT_BLOCK_LANGUAGE)),
+        mocks.postProcess(createSection(CODE_SCRIPT_BLOCK_LANGUAGE))
+      ]);
+
+      expect(mocks.highlightElement).toHaveBeenCalledTimes(2);
+      component.unload();
       // eslint-disable-next-line unicorn/no-computed-property-existence-check -- The key is a constant module identifier, and the check is on a mock registry object.
       expect(CODE_SCRIPT_BLOCK_LANGUAGE in mocks.prism.languages).toBe(false);
+    });
+
+    it('should leave the fence to Obsidian once the language is registered', async () => {
+      await component.loadWithPromises();
+      await mocks.postProcess(createSection(CODE_SCRIPT_BLOCK_LANGUAGE));
+      mocks.highlightElement.mockClear();
+
+      await mocks.postProcess(createSection(CODE_SCRIPT_BLOCK_LANGUAGE));
+
+      expect(mocks.highlightElement).not.toHaveBeenCalled();
+    });
+
+    it('should report a failed registration without rejecting the render', async () => {
+      delete mocks.prism.languages['typescript'];
+      const errorHandler = vi.fn();
+      using _ignoreContext = startAsyncErrorIgnoreContext();
+      using _registration = registerAsyncErrorEventHandler(errorHandler);
+      await component.loadWithPromises();
+
+      await expect(mocks.postProcess(createSection(CODE_SCRIPT_BLOCK_LANGUAGE))).resolves.toBeUndefined();
+
+      expect(errorHandler).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+        cause: new Error('Prism language "typescript" is not registered.')
+      }));
+    });
+
+    it('should stay quiet when unloaded while Prism loads', async () => {
+      const errorHandler = vi.fn();
+      using _registration = registerAsyncErrorEventHandler(errorHandler);
+      await component.loadWithPromises();
+
+      const processing = mocks.postProcess(createSection(CODE_SCRIPT_BLOCK_LANGUAGE));
+      component.unload();
+      await processing;
+
+      expect(errorHandler).not.toHaveBeenCalled();
+      expect(mocks.highlightElement).not.toHaveBeenCalled();
     });
   });
 });
@@ -122,9 +194,28 @@ function createMocks(): Mocks {
     modes
   });
 
-  const prism = castTo<PrismModule>({ languages: {} });
+  const highlightElement = vi.fn<PrismModule['highlightElement']>();
+  const prism = castTo<PrismModule>({ highlightElement, languages: {} });
   loadPrismMock.mockReset();
   loadPrismMock.mockResolvedValue(prism);
 
-  return { getMode, modes, prism };
+  const registerMarkdownPostProcessor = vi.fn<MarkdownPostProcessorRegistrar['registerMarkdownPostProcessor']>();
+
+  return {
+    getMode,
+    highlightElement,
+    modes,
+    async postProcess(element): Promise<void> {
+      const [params] = ensureNonNullable(registerMarkdownPostProcessor.mock.calls[0]);
+      await params.postProcessor(element, castTo<MarkdownPostProcessorContext>({}));
+    },
+    prism,
+    registerMarkdownPostProcessor
+  };
+}
+
+function createSection(language: string): HTMLElement {
+  const sectionEl = createDiv();
+  sectionEl.createEl('pre').createEl('code', { cls: `language-${language}`, text: FENCE_CODE });
+  return sectionEl;
 }

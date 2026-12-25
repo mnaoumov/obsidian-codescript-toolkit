@@ -58,6 +58,12 @@ The Obsidian Sync Standard plan does not sync a file over 5 MB, so a `main.js` a
 
 A new runtime import from another `@babel/*` package brings a second `Babel` back: route it through the same plugin, or check the `main.js` size after the build.
 
+## Nothing in `onload` may load Prism
+
+The first `loadPrism()` of a session evaluates Obsidian's whole Prism bundle, and `onload` waits for its child components, so the time lands on this plugin's row of "Check startup time". Registering the `code-script` fence that way cost 124 to 204 ms on each of five desktop starts (Obsidian 1.16.2). `CodeScriptCodeHighlighterComponent` therefore registers only the CodeMirror half while loading (about 0.1 ms). The Prism half waits for the first rendered `code-script` fence: a markdown post-processor registers the language, then highlights that fence itself, because Obsidian may already have passed over it while the language was unknown. After that, Obsidian highlights every later fence.
+
+This was chosen over registering after layout ready and calling `rerenderPreviews`, which would load Prism on every start and leaves embeds, hover popovers and canvas cards plain. Two traps: a post-processor whose promise rejects keeps the whole view's render open, so failures go through `addErrorHandler`; and a desktop test cannot import the component for its language constant, because that pulls in `obsidian`, which does not exist at runtime there.
+
 ## Testing layout
 
 Five logical `vitest` test groups:
