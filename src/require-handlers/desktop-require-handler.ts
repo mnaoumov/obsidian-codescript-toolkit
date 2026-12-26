@@ -443,7 +443,7 @@ ${this.getRequireAsyncAdvice(path)}`;
 
   private requireMd(path: string): unknown {
     const md = this.readFile(path);
-    const { code, codeScriptName = '(default)' } = extractCodeScript({ md, path });
+    const { code, codeScriptName = '(default)' } = extractCodeScript({ md, path, pluginName: this.pluginName });
     const codeScriptPath = `${path}.code-script.${codeScriptName}.ts`;
     const untrack = this.trackModuleRequester({ isResolution: true, path: codeScriptPath, requesterPath: path });
     try {

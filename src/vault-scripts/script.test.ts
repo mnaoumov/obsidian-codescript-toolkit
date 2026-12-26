@@ -132,6 +132,7 @@ describe('ScriptManager', () => {
       app: castTo<App>(mockApp),
       consoleDebugComponent: castTo<ConsoleDebugComponent>(mockConsoleDebugComponent),
       invocableScriptsFolderTrust: castTo<InvocableScriptsFolderTrust>(mockTrust),
+      pluginName: 'CodeScript Toolkit',
       pluginNoticeComponent: strictProxy<PluginNoticeComponent>({
         showNotice: vi.fn()
       }),
@@ -252,7 +253,8 @@ describe('ScriptManager', () => {
 
       expect(getCodeScriptToolkitNoteSettings).toHaveBeenCalledWith(
         mockApp,
-        'scripts/note.md'
+        'scripts/note.md',
+        'CodeScript Toolkit'
       );
       expect(scriptRegistry.registerScript).not.toHaveBeenCalled();
     });

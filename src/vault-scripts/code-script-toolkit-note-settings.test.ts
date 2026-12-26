@@ -1,6 +1,8 @@
-import type { App } from 'obsidian';
+import type { App as AppOriginal } from 'obsidian';
 
+import { App } from 'obsidian-test-mocks/obsidian';
 import {
+  beforeEach,
   describe,
   expect,
   it,
@@ -12,135 +14,70 @@ import {
   getCodeScriptToolkitNoteSettingsFromContent
 } from './code-script-toolkit-note-settings.ts';
 
-type NoteSettings = Awaited<ReturnType<typeof getCodeScriptToolkitNoteSettings>>;
+const PLUGIN_NAME = 'CodeScript Toolkit';
 
-function createSettings(overrides?: Partial<NoteSettings>): NoteSettings {
-  return {
-    defaultCodeScriptName: '',
-    invocableCodeScriptName: '',
-    isInvocable: false,
-    ...overrides
-  };
-}
-
-const isMarkdownFileMock = vi.fn<(path: string) => boolean>();
-const mockParseFrontmatter = vi.fn();
-const mockGetFrontmatterSafe = vi.fn();
-
-vi.mock('@mnaoumov/obsidian-lib/file-system', () => ({
-  isMarkdownFile: (...$arguments: unknown[]): unknown => isMarkdownFileMock(...($arguments as [string]))
-}));
-
-vi.mock('@mnaoumov/obsidian-lib/frontmatter', () => ({
-  parseFrontmatter: (...$arguments: unknown[]): unknown => mockParseFrontmatter(...$arguments)
-}));
-
-vi.mock('@mnaoumov/obsidian-lib/metadata-cache', () => ({
-  getFrontmatterSafe: (...$arguments: unknown[]): unknown => mockGetFrontmatterSafe(...$arguments)
-}));
-
-interface CreateMockAppOptions {
-  readonly fileByPath?: null | object;
-  readonly readContent?: string;
-}
-
-function createMockApp(options?: CreateMockAppOptions): App {
-  const adapterPartial: Partial<App['vault']['adapter']> = {
-    read: vi.fn().mockResolvedValue(options?.readContent ?? '')
-  };
-  const vaultPartial: Partial<App['vault']> = {
-    adapter: adapterPartial as App['vault']['adapter'],
-    getFileByPath: vi.fn().mockReturnValue(options?.fileByPath ?? null)
-  };
-  const partial: Partial<App> = {
-    vault: vaultPartial as App['vault']
-  };
-  return partial as App;
-}
-
-describe('CodeScriptToolkitNoteSettings', () => {
-  it('should have correct default values', async () => {
-    const app = createMockApp();
-    isMarkdownFileMock.mockReturnValue(false);
-
-    const settings = await getCodeScriptToolkitNoteSettings(app, 'test.txt');
-
-    expect(settings.defaultCodeScriptName).toBe('');
-    expect(settings.invocableCodeScriptName).toBe('');
-    expect(settings.isInvocable).toBe(false);
-  });
-});
+const DEFAULT_SETTINGS = {
+  defaultCodeScriptName: '',
+  invocableCodeScriptName: '',
+  isInvocable: false
+};
 
 describe('getCodeScriptToolkitNoteSettings', () => {
+  let app: AppOriginal;
+
+  beforeEach(() => {
+    app = App.createConfigured__().asOriginalType__();
+  });
+
   it('should return default settings when path is not a markdown file', async () => {
-    const app = createMockApp();
-    isMarkdownFileMock.mockReturnValue(false);
+    await app.vault.create('test.txt', '---\ncodeScriptToolkit:\n  isInvocable: true\n---\n');
 
-    const result = await getCodeScriptToolkitNoteSettings(app, 'test.txt');
-
-    expect(result).toEqual(createSettings());
+    expect(await getCodeScriptToolkitNoteSettings(app, 'test.txt', PLUGIN_NAME)).toEqual(DEFAULT_SETTINGS);
   });
 
-  it('should return frontmatter settings when file exists in vault', async () => {
-    const mockFile = { path: 'test.md' };
-    const app = createMockApp({ fileByPath: mockFile });
-    isMarkdownFileMock.mockReturnValue(true);
-    const expectedSettings = createSettings({ isInvocable: true });
-    mockGetFrontmatterSafe.mockResolvedValue({ codeScriptToolkit: expectedSettings });
+  it('should return the settings of a note in the vault, with defaults for the ones it does not set', async () => {
+    await app.vault.create('test.md', '---\ncodeScriptToolkit:\n  isInvocable: true\n---\n');
 
-    const result = await getCodeScriptToolkitNoteSettings(app, 'test.md');
-
-    expect(result).toBe(expectedSettings);
+    expect(await getCodeScriptToolkitNoteSettings(app, 'test.md', PLUGIN_NAME)).toEqual({ ...DEFAULT_SETTINGS, isInvocable: true });
   });
 
-  it('should return default settings when file exists but frontmatter has no codeScriptToolkit', async () => {
-    const mockFile = { path: 'test.md' };
-    const app = createMockApp({ fileByPath: mockFile });
-    isMarkdownFileMock.mockReturnValue(true);
-    mockGetFrontmatterSafe.mockResolvedValue({});
+  it('should return default settings when a note in the vault sets none', async () => {
+    await app.vault.create('test.md', '---\ntitle: test\n---\n');
 
-    const result = await getCodeScriptToolkitNoteSettings(app, 'test.md');
-
-    expect(result).toEqual(createSettings());
+    expect(await getCodeScriptToolkitNoteSettings(app, 'test.md', PLUGIN_NAME)).toEqual(DEFAULT_SETTINGS);
   });
 
-  it('should parse content when file is not in vault', async () => {
-    const app = createMockApp({ readContent: '---\ncodeScriptToolkit:\n  isInvocable: true\n---' });
-    isMarkdownFileMock.mockReturnValue(true);
-    const expectedSettings = createSettings({ isInvocable: true });
-    mockParseFrontmatter.mockReturnValue({ codeScriptToolkit: expectedSettings });
+  it('should read the text of a note the vault does not index', async () => {
+    vi.spyOn(app.vault, 'getFileByPath').mockReturnValue(null);
+    vi.spyOn(app.vault.adapter, 'read').mockResolvedValue('---\ncodeScriptToolkit:\n  isInvocable: true\n---\n');
 
-    const result = await getCodeScriptToolkitNoteSettings(app, 'test.md');
-
-    expect(result).toBe(expectedSettings);
-  });
-
-  it('should return default settings when content has no codeScriptToolkit frontmatter', async () => {
-    const app = createMockApp({ readContent: '---\ntitle: test\n---' });
-    isMarkdownFileMock.mockReturnValue(true);
-    mockParseFrontmatter.mockReturnValue({});
-
-    const result = await getCodeScriptToolkitNoteSettings(app, 'test.md');
-
-    expect(result).toEqual(createSettings());
+    expect(await getCodeScriptToolkitNoteSettings(app, '.scripts/test.md', PLUGIN_NAME)).toEqual({ ...DEFAULT_SETTINGS, isInvocable: true });
   });
 });
 
 describe('getCodeScriptToolkitNoteSettingsFromContent', () => {
-  it('should return settings from frontmatter when codeScriptToolkit is present', () => {
-    const expectedSettings = createSettings({ defaultCodeScriptName: 'myScript' });
-    mockParseFrontmatter.mockReturnValue({ codeScriptToolkit: expectedSettings });
+  it('should return every setting the note sets', () => {
+    const content = '---\ncodeScriptToolkit:\n  defaultCodeScriptName: a\n  invocableCodeScriptName: b\n  isInvocable: true\n---\n';
 
-    const result = getCodeScriptToolkitNoteSettingsFromContent('---\ncodeScriptToolkit:\n  defaultCodeScriptName: myScript\n---');
-
-    expect(result).toBe(expectedSettings);
+    expect(getCodeScriptToolkitNoteSettingsFromContent(content, PLUGIN_NAME)).toEqual({
+      defaultCodeScriptName: 'a',
+      invocableCodeScriptName: 'b',
+      isInvocable: true
+    });
   });
 
-  it('should return default settings when frontmatter has no codeScriptToolkit', () => {
-    mockParseFrontmatter.mockReturnValue({});
+  it('should return default settings when the note sets none', () => {
+    expect(getCodeScriptToolkitNoteSettingsFromContent('---\ntitle: test\n---\n', PLUGIN_NAME)).toEqual(DEFAULT_SETTINGS);
+    expect(getCodeScriptToolkitNoteSettingsFromContent('No properties', PLUGIN_NAME)).toEqual(DEFAULT_SETTINGS);
+  });
 
-    const result = getCodeScriptToolkitNoteSettingsFromContent('---\ntitle: test\n---');
+  it('should ignore a setting of the wrong type and keep the others', () => {
+    const content = '---\ncodeScriptToolkit:\n  defaultCodeScriptName: 42\n  invocableCodeScriptName: b\n  isInvocable: "false"\n---\n';
 
-    expect(result).toEqual(createSettings());
+    expect(getCodeScriptToolkitNoteSettingsFromContent(content, PLUGIN_NAME)).toEqual({ ...DEFAULT_SETTINGS, invocableCodeScriptName: 'b' });
+  });
+
+  it.each(['true', '[isInvocable]', ''])('should ignore a value that is not a mapping: %j', (value) => {
+    expect(getCodeScriptToolkitNoteSettingsFromContent(`---\ncodeScriptToolkit: ${value}\n---\n`, PLUGIN_NAME)).toEqual(DEFAULT_SETTINGS);
   });
 });
