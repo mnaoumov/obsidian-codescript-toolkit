@@ -1,5 +1,34 @@
 # CHANGELOG
 
+## 16.0.0
+
+This release has 1 breaking change, 1 new feature, 3 fixes, 1 improvement and 4 documentation changes. 6 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### Breaking changes
+
+- **deps:** bundle `@mnaoumov/obsidian-lib` 14 for vault scripts
+
+### New
+
+- **commands:** add `Request a feature` and `Start a discussion`
+
+### Fixed
+
+- **settings:** list the plugin's hotkeys when `Configure` is clicked
+- **settings:** never save the defaults over settings that could not be read
+- **scripts:** register scripts in a vault that is too busy to read
+
+### Improved
+
+- **highlight:** load Prism only when a `code-script` fence renders
+
+### Documentation
+
+- **site:** list every vault page in the sidebar
+- **changelog:** credit the authors of merged pull requests
+- **changelog:** link issue references
+- **readme:** open with the manifest.json description
+
 ## 15.6.0
 
 This release has 1 new feature and 6 documentation changes. 19 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
