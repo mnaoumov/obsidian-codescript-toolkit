@@ -1,39 +1,67 @@
+import type { NoteSettingsTypeGuards } from '@mnaoumov/obsidian-lib/note-settings';
 import type { App } from 'obsidian';
 
 import { isMarkdownFile } from '@mnaoumov/obsidian-lib/file-system';
 import { retryOnFileSystemTimeout } from '@mnaoumov/obsidian-lib/file-system-timeout';
 import { parseFrontmatter } from '@mnaoumov/obsidian-lib/frontmatter';
-import { getFrontmatterSafe } from '@mnaoumov/obsidian-lib/metadata-cache';
+import {
+  extractNoteSettings,
+  getNoteSettingsSafe
+} from '@mnaoumov/obsidian-lib/note-settings';
+import {
+  isBoolean,
+  isString
+} from '@mnaoumov/typescript-lib/type-guards';
 
-interface CodeScriptToolkitNoteSettingsFrontmatter {
-  readonly codeScriptToolkit?: CodeScriptToolkitNoteSettings;
+/**
+ * The settings a note can set under its `codeScriptToolkit` frontmatter key.
+ */
+interface CodeScriptToolkitNoteSettings {
+  readonly defaultCodeScriptName: string;
+  readonly invocableCodeScriptName: string;
+  readonly isInvocable: boolean;
 }
 
-class CodeScriptToolkitNoteSettings {
-  public defaultCodeScriptName = '';
-  public invocableCodeScriptName = '';
-  public isInvocable = false;
-}
+const DEFAULT_NOTE_SETTINGS: CodeScriptToolkitNoteSettings = {
+  defaultCodeScriptName: '',
+  invocableCodeScriptName: '',
+  isInvocable: false
+};
 
-export async function getCodeScriptToolkitNoteSettings(app: App, path: string): Promise<CodeScriptToolkitNoteSettings> {
+const NOTE_SETTINGS_TYPE_GUARDS: NoteSettingsTypeGuards<CodeScriptToolkitNoteSettings> = {
+  defaultCodeScriptName: isString,
+  invocableCodeScriptName: isString,
+  isInvocable: isBoolean
+};
+
+export async function getCodeScriptToolkitNoteSettings(app: App, path: string, pluginName: string): Promise<CodeScriptToolkitNoteSettings> {
   if (!isMarkdownFile(path)) {
-    return new CodeScriptToolkitNoteSettings();
+    return DEFAULT_NOTE_SETTINGS;
   }
 
   const markdownFile = app.vault.getFileByPath(path);
   if (markdownFile) {
-    const frontmatter = await getFrontmatterSafe<CodeScriptToolkitNoteSettingsFrontmatter>(app, markdownFile);
-    return frontmatter.codeScriptToolkit ?? new CodeScriptToolkitNoteSettings();
+    const noteSettings = await getNoteSettingsSafe({
+      app,
+      pathOrFile: markdownFile,
+      pluginName,
+      typeGuards: NOTE_SETTINGS_TYPE_GUARDS
+    });
+    return { ...DEFAULT_NOTE_SETTINGS, ...noteSettings };
   }
 
   const content = await retryOnFileSystemTimeout({
     operationFunction: () => app.vault.adapter.read(path),
     operationName: `Read ${path}`
   });
-  return getCodeScriptToolkitNoteSettingsFromContent(content);
+  return getCodeScriptToolkitNoteSettingsFromContent(content, pluginName);
 }
 
-export function getCodeScriptToolkitNoteSettingsFromContent(content: string): CodeScriptToolkitNoteSettings {
-  const frontmatter = parseFrontmatter<CodeScriptToolkitNoteSettingsFrontmatter>(content);
-  return frontmatter.codeScriptToolkit ?? new CodeScriptToolkitNoteSettings();
+export function getCodeScriptToolkitNoteSettingsFromContent(content: string, pluginName: string): CodeScriptToolkitNoteSettings {
+  const noteSettings = extractNoteSettings({
+    frontmatter: parseFrontmatter(content),
+    pluginName,
+    typeGuards: NOTE_SETTINGS_TYPE_GUARDS
+  });
+  return { ...DEFAULT_NOTE_SETTINGS, ...noteSettings };
 }

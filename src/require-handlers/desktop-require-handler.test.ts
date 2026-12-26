@@ -432,6 +432,7 @@ function createMockConstructorParams(): RequireHandlerConstructorParams {
     consoleDebugComponent: castTo<RequireHandlerConstructorParams['consoleDebugComponent']>({
       consoleDebug: vi.fn()
     }),
+    pluginName: 'CodeScript Toolkit',
     pluginRequire: vi.fn(),
     pluginSettingsComponent: castTo<RequireHandlerConstructorParams['pluginSettingsComponent']>({
       settings: {

@@ -131,6 +131,7 @@ export class Plugin extends PluginBase {
       new RequireHandlerFactoryComponent({
         app: this.app,
         consoleDebugComponent: this.consoleDebugComponent,
+        pluginName: this.manifest.name,
         // eslint-disable-next-line unicorn/prefer-module -- The bundle is CommonJS, and the require handlers need the `require` Obsidian gives the plugin.
         pluginRequire: require,
         pluginSettingsComponent,
@@ -167,6 +168,7 @@ export class Plugin extends PluginBase {
         app: this.app,
         commandHandlerComponent: this.commandHandlerComponent,
         consoleDebugComponent: this.consoleDebugComponent,
+        pluginName: this.manifest.name,
         pluginNoticeComponent: this.pluginNoticeComponent,
         pluginSettingsComponent,
         RequireHandlerFactoryComponent: requireHandlerFactory
@@ -183,6 +185,7 @@ export class Plugin extends PluginBase {
       app: this.app,
       consoleDebugComponent: this.consoleDebugComponent,
       invocableScriptsFolderTrust,
+      pluginName: this.manifest.name,
       pluginNoticeComponent: this.pluginNoticeComponent,
       pluginSettingsComponent,
       scriptRegistry

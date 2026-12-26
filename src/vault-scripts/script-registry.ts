@@ -71,6 +71,7 @@ interface ScriptRegistryComponentConstructorParams {
   readonly app: App;
   readonly commandHandlerComponent: CommandHandlerComponent;
   readonly consoleDebugComponent: ConsoleDebugComponent;
+  readonly pluginName: string;
   readonly pluginNoticeComponent: PluginNoticeComponent;
   readonly pluginSettingsComponent: PluginSettingsComponent;
   readonly RequireHandlerFactoryComponent: RequireHandlerFactoryComponent;
@@ -303,6 +304,7 @@ export class ScriptRegistryComponent extends ComponentEx {
   private readonly app: App;
   private readonly commandHandlerComponent: CommandHandlerComponent;
   private readonly consoleDebugComponent: ConsoleDebugComponent;
+  private readonly pluginName: string;
   private readonly pluginNoticeComponent: PluginNoticeComponent;
   private readonly pluginSettingsComponent: PluginSettingsComponent;
   private readonly registeredWrapperCommandHandlerComponents = new Map<string, WrapperCommandHandlerComponent>();
@@ -313,6 +315,7 @@ export class ScriptRegistryComponent extends ComponentEx {
     this.app = params.app;
     this.commandHandlerComponent = params.commandHandlerComponent;
     this.consoleDebugComponent = params.consoleDebugComponent;
+    this.pluginName = params.pluginName;
     this.pluginNoticeComponent = params.pluginNoticeComponent;
     this.pluginSettingsComponent = params.pluginSettingsComponent;
     this.RequireHandlerFactoryComponent = params.RequireHandlerFactoryComponent;
@@ -370,7 +373,7 @@ export class ScriptRegistryComponent extends ComponentEx {
     }
 
     if (isMarkdownFile(vaultScriptPath)) {
-      const settings = await getCodeScriptToolkitNoteSettings(this.app, vaultScriptPath);
+      const settings = await getCodeScriptToolkitNoteSettings(this.app, vaultScriptPath, this.pluginName);
       if (!settings.isInvocable) {
         throw new Error(`Script is not invocable: '${relativeScriptPath}'.`);
       }

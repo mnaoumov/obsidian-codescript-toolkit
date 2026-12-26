@@ -353,7 +353,7 @@ describe('extractCodeScript', () => {
   `;
 
   it('should extract the first code-script block from markdown', () => {
-    const result = extractCodeScript({ md: SIMPLE_MD_WITH_CODE_SCRIPT, path: 'test.md' });
+    const result = extractCodeScript({ md: SIMPLE_MD_WITH_CODE_SCRIPT, path: 'test.md', pluginName: 'CodeScript Toolkit' });
     expect(result.code).toBe('console.log(\'hello\');');
     expect(result.codeScriptName).toBeUndefined();
   });
@@ -367,12 +367,12 @@ describe('extractCodeScript', () => {
       \`\`\`
     `;
 
-    expect(() => extractCodeScript({ md, path: 'test.md' })).toThrow('No code-script code block found in \'test.md\'.');
+    expect(() => extractCodeScript({ md, path: 'test.md', pluginName: 'CodeScript Toolkit' })).toThrow('No code-script code block found in \'test.md\'.');
   });
 
   it('should throw when markdown has no code blocks at all', () => {
     const md = '# Just a heading\n\nSome text.';
-    expect(() => extractCodeScript({ md, path: 'empty.md' })).toThrow('No code-script code block found in \'empty.md\'.');
+    expect(() => extractCodeScript({ md, path: 'empty.md', pluginName: 'CodeScript Toolkit' })).toThrow('No code-script code block found in \'empty.md\'.');
   });
 
   it('should extract the first code-script block when multiple exist', () => {
@@ -386,7 +386,7 @@ describe('extractCodeScript', () => {
       \`\`\`
     `;
 
-    const result = extractCodeScript({ md, path: 'test.md' });
+    const result = extractCodeScript({ md, path: 'test.md', pluginName: 'CodeScript Toolkit' });
     expect(result.code).toBe('first();');
   });
 
@@ -398,7 +398,7 @@ describe('extractCodeScript', () => {
       \`\`\`
     `;
 
-    const result = extractCodeScript({ md, path: 'test.md?codeScriptName=myScript' });
+    const result = extractCodeScript({ md, path: 'test.md?codeScriptName=myScript', pluginName: 'CodeScript Toolkit' });
     expect(result.code).toBe('// codeScriptName: myScript\nconsole.log(\'named\');');
     expect(result.codeScriptName).toBe('myScript');
   });
@@ -410,7 +410,7 @@ describe('extractCodeScript', () => {
       \`\`\`
     `;
 
-    expect(() => extractCodeScript({ md, path: 'test.md?codeScriptName=missing' })).toThrow(
+    expect(() => extractCodeScript({ md, path: 'test.md?codeScriptName=missing', pluginName: 'CodeScript Toolkit' })).toThrow(
       'Code script with name missing not found in \'test.md?codeScriptName=missing\'.'
     );
   });
@@ -422,7 +422,7 @@ describe('extractCodeScript', () => {
       \`\`\`
     `;
 
-    expect(() => extractCodeScript({ md, path: 'test.md?invalidParam=value' })).toThrow('Invalid query: \'?invalidParam=value\'.');
+    expect(() => extractCodeScript({ md, path: 'test.md?invalidParam=value', pluginName: 'CodeScript Toolkit' })).toThrow('Invalid query: \'?invalidParam=value\'.');
   });
 
   it('should use defaultCodeScriptName from frontmatter when no query', () => {
@@ -442,7 +442,7 @@ describe('extractCodeScript', () => {
       \`\`\`
     `;
 
-    const result = extractCodeScript({ md, path: 'test.md' });
+    const result = extractCodeScript({ md, path: 'test.md', pluginName: 'CodeScript Toolkit' });
     expect(result.code).toBe('// codeScriptName: myDefault\nconsole.log(\'default\');');
     expect(result.codeScriptName).toBe('myDefault');
   });
@@ -3828,7 +3828,7 @@ describe('RequireHandlerComponentBase', () => {
         \`\`\`
       `;
 
-      const result = extractCodeScript({ md, path: 'test.md' });
+      const result = extractCodeScript({ md, path: 'test.md', pluginName: 'CodeScript Toolkit' });
       // The first block should be returned
       expect(result.code).toBe('first();');
     });
@@ -3994,6 +3994,7 @@ function createMockConstructorParams(): RequireHandlerConstructorParams {
     consoleDebugComponent: castTo<RequireHandlerConstructorParams['consoleDebugComponent']>({
       consoleDebug: vi.fn()
     }),
+    pluginName: 'CodeScript Toolkit',
     pluginRequire: vi.fn(),
     pluginSettingsComponent: castTo<RequireHandlerConstructorParams['pluginSettingsComponent']>({
       settings: {

@@ -90,6 +90,7 @@ function createRegistry(overrides?: CreateRegistryOverrides): ScriptRegistryComp
       })
     }),
     consoleDebugComponent: overrides?.consoleDebugComponent ?? createConsoleDebugComponent(),
+    pluginName: 'CodeScript Toolkit',
     pluginNoticeComponent: overrides?.pluginNoticeComponent ?? createPluginNoticeComponent(),
     pluginSettingsComponent: createPluginSettingsComponent(),
     RequireHandlerFactoryComponent: strictProxy<RequireHandlerFactoryComponent>(

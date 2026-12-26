@@ -30,6 +30,7 @@ const extensions = ['.js', '.cjs', '.mjs', '.ts', '.cts', '.mts'];
 interface GetAllScriptPathsParams {
   readonly app: App;
   readonly folder: string;
+  readonly pluginName: string;
   readonly scriptsFolder: string;
 }
 
@@ -37,6 +38,7 @@ interface ScriptManagerConstructorParams {
   readonly app: App;
   readonly consoleDebugComponent: ConsoleDebugComponent;
   readonly invocableScriptsFolderTrust: InvocableScriptsFolderTrust;
+  readonly pluginName: string;
   readonly pluginNoticeComponent: PluginNoticeComponent;
   readonly pluginSettingsComponent: PluginSettingsComponent;
   readonly scriptRegistry: ScriptRegistryComponent;
@@ -46,6 +48,7 @@ export class ScriptManager {
   private readonly app: App;
   private readonly consoleDebugComponent: ConsoleDebugComponent;
   private readonly invocableScriptsFolderTrust: InvocableScriptsFolderTrust;
+  private readonly pluginName: string;
   private readonly pluginNoticeComponent: PluginNoticeComponent;
   private readonly pluginSettingsComponent: PluginSettingsComponent;
   /**
@@ -62,6 +65,7 @@ export class ScriptManager {
     this.app = params.app;
     this.consoleDebugComponent = params.consoleDebugComponent;
     this.invocableScriptsFolderTrust = params.invocableScriptsFolderTrust;
+    this.pluginName = params.pluginName;
     this.pluginNoticeComponent = params.pluginNoticeComponent;
     this.pluginSettingsComponent = params.pluginSettingsComponent;
     this.scriptRegistry = params.scriptRegistry;
@@ -96,7 +100,7 @@ export class ScriptManager {
     if (!invocableScriptsFolder) {
       scriptPaths = ['Error: No Invocable scripts folder specified in the settings'];
     } else if (await this.app.vault.adapter.exists(invocableScriptsFolder)) {
-      scriptPaths = await getAllScriptPaths({ app: this.app, folder: '', scriptsFolder: invocableScriptsFolder });
+      scriptPaths = await getAllScriptPaths({ app: this.app, folder: '', pluginName: this.pluginName, scriptsFolder: invocableScriptsFolder });
     } else {
       scriptPaths = [`Error: Invocable scripts folder not found: ${invocableScriptsFolder}`];
     }
@@ -166,7 +170,7 @@ export class ScriptManager {
       return;
     }
 
-    const scriptPaths = await getAllScriptPaths({ app: this.app, folder: '', scriptsFolder: invocableScriptsFolder });
+    const scriptPaths = await getAllScriptPaths({ app: this.app, folder: '', pluginName: this.pluginName, scriptsFolder: invocableScriptsFolder });
 
     for (const scriptPath of scriptPaths) {
       await this.scriptRegistry.registerScript(scriptPath);
@@ -175,7 +179,7 @@ export class ScriptManager {
 }
 
 async function getAllScriptPaths(params: GetAllScriptPathsParams): Promise<string[]> {
-  const { app, folder, scriptsFolder } = params;
+  const { app, folder, pluginName, scriptsFolder } = params;
   const adapter = app.vault.adapter;
   const files: string[] = [];
   const folderPath = join(scriptsFolder, folder);
@@ -186,12 +190,12 @@ async function getAllScriptPaths(params: GetAllScriptPathsParams): Promise<strin
   for (const fileName of getSortedBaseNames(listedFiles.files)) {
     const path = join(scriptsFolder, folder, fileName);
     const lowerCasedFileName = fileName.toLowerCase();
-    if (await isInvocableMarkdownFile(app, path) || extensions.some((extension) => lowerCasedFileName.endsWith(extension))) {
+    if (await isInvocableMarkdownFile(app, path, pluginName) || extensions.some((extension) => lowerCasedFileName.endsWith(extension))) {
       files.push(join(folder, fileName));
     }
   }
   for (const folderName of getSortedBaseNames(listedFiles.folders)) {
-    const subFiles = await getAllScriptPaths({ app, folder: join(folder, folderName), scriptsFolder });
+    const subFiles = await getAllScriptPaths({ app, folder: join(folder, folderName), pluginName, scriptsFolder });
     files.push(...subFiles);
   }
 
@@ -202,7 +206,7 @@ function getSortedBaseNames(fullNames: string[]): string[] {
   return fullNames.map((file) => basename(file)).sort((a, b) => a.localeCompare(b));
 }
 
-async function isInvocableMarkdownFile(app: App, path: string): Promise<boolean> {
-  const noteSettings = await getCodeScriptToolkitNoteSettings(app, path);
+async function isInvocableMarkdownFile(app: App, path: string, pluginName: string): Promise<boolean> {
+  const noteSettings = await getCodeScriptToolkitNoteSettings(app, path, pluginName);
   return noteSettings.isInvocable;
 }

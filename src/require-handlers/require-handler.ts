@@ -99,6 +99,7 @@ interface EmptyModule {
 interface ExtractCodeScriptParams {
   readonly md: string;
   readonly path: string;
+  readonly pluginName: string;
 }
 interface ExtractCodeScriptResult {
   readonly code: string;
@@ -107,6 +108,7 @@ interface ExtractCodeScriptResult {
 interface GetCodeScriptNameParams {
   readonly md: string;
   readonly path: string;
+  readonly pluginName: string;
 }
 interface GetModuleTypeFromContentTypeParams {
   readonly contentType: string | undefined;
@@ -313,6 +315,7 @@ export interface RequireHandlerComponentBaseRequireNonCachedParams {
 export interface RequireHandlerConstructorParams {
   readonly app: App;
   readonly consoleDebugComponent: ConsoleDebugComponent;
+  readonly pluginName: string;
   readonly pluginRequire: PluginRequireFunction;
   readonly pluginSettingsComponent: PluginSettingsComponent;
   // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
@@ -363,6 +366,7 @@ export abstract class RequireHandlerComponentBase extends ComponentEx implements
   protected modulesCache: NodeJS.Dict<NodeJS.Module> = {};
   protected readonly moduleTimestamps = new Map<string, number>();
 
+  protected readonly pluginName: string;
   protected readonly pluginSettingsComponent: PluginSettingsComponent;
   protected get requireEx(): RequireExFunction {
     if (!this._requireEx) {
@@ -412,6 +416,7 @@ export abstract class RequireHandlerComponentBase extends ComponentEx implements
     this.consoleDebugComponent = params.consoleDebugComponent;
     // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
     this.tempPluginRegistry = params.tempPluginRegistry;
+    this.pluginName = params.pluginName;
     this.pluginRequire = params.pluginRequire;
   }
 
@@ -1428,7 +1433,7 @@ export abstract class RequireHandlerComponentBase extends ComponentEx implements
   private async requireMdAsync(params: RequireHandlerComponentBaseRequireMdAsyncParams): Promise<unknown> {
     const { path } = params;
     const md = params.md ?? await this.readFileAsync(splitQuery(path).cleanString);
-    const { code, codeScriptName = '(default)' } = extractCodeScript({ md, path });
+    const { code, codeScriptName = '(default)' } = extractCodeScript({ md, path, pluginName: this.pluginName });
     const codeScriptPath = `${path}.code-script.${codeScriptName}.ts`;
     const untrack = this.trackModuleRequester({ isResolution: true, path: codeScriptPath, requesterPath: path });
     try {
@@ -1714,7 +1719,7 @@ export abstract class RequireHandlerComponentBase extends ComponentEx implements
 }
 
 export function extractCodeScript(params: ExtractCodeScriptParams): ExtractCodeScriptResult {
-  const { md, path } = params;
+  const { md, path, pluginName } = params;
   const processor = remark().use(remarkParse);
   const root = processor.parse(md);
 
@@ -1736,7 +1741,7 @@ export function extractCodeScript(params: ExtractCodeScriptParams): ExtractCodeS
     throw new Error(`No ${CODE_SCRIPT_BLOCK_LANGUAGE} code block found in '${path}'.`);
   }
 
-  const codeScriptName = getCodeScriptName({ md, path });
+  const codeScriptName = getCodeScriptName({ md, path, pluginName });
 
   if (!codeScriptName) {
     /* v8 ignore start -- codes array is guaranteed non-empty here due to the length check above. */
@@ -1786,11 +1791,11 @@ function convertPathToObsidianUrl(path: string): string {
 }
 
 function getCodeScriptName(params: GetCodeScriptNameParams): null | string {
-  const { md, path } = params;
+  const { md, path, pluginName } = params;
   const query = splitQuery(path).query;
 
   if (!query) {
-    const settings = getCodeScriptToolkitNoteSettingsFromContent(md);
+    const settings = getCodeScriptToolkitNoteSettingsFromContent(md, pluginName);
     return settings.defaultCodeScriptName;
   }
 
