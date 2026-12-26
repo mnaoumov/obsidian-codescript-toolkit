@@ -7,6 +7,7 @@ This release has 1 breaking change, 1 new feature, 3 fixes, 1 improvement and 4 
 ### Breaking changes
 
 - **deps:** bundle `@mnaoumov/obsidian-lib` 14 for vault scripts
+  - vault scripts can no longer require `@mnaoumov/obsidian-lib/broken-link-candidates` or `@mnaoumov/obsidian-lib/misplaced-attachment`: `@mnaoumov/obsidian-lib` 14 removed both modules, and their code now lives in the Vault Caretaker plugin (<https://github.com/mnaoumov/obsidian-vault-caretaker>). A script that used them must drop those requires. A script that needs the `GitRename` type must import it from `@mnaoumov/obsidian-lib/git-rename-history`. Every other module is unchanged.
 
 ### New
 
