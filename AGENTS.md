@@ -164,7 +164,7 @@ That is a wedged emulator during Appium session creation — the transport's pro
 
 `@mnaoumov/obsidian-dev-toolkit` enforces it through `scripts/version.ts`, which is the plain parse-and-update call. The toolkit's default reads `latestVersion` from Obsidian's `desktop-releases.json` (Catalyst builds sit under that feed's separate `beta` key). A feed that cannot be read or carries no valid version fails the release rather than shipping a stale floor. An explicit `--min-app-version` still wins, for the rare release that must say something else.
 
-Between releases the manifest can lag the latest public version, and `main` currently says `1.13.6`: a one-off lowering that was validated on that build (desktop suite at both startup timings, settings rendering and all demo-vault buttons; direct API analysis reports `1.13.0` from `ButtonComponent.setDestructive()`). That evidence records what was tested; it is not a support promise, and the next release replaces the value. Historical `versions.json` entries are never rewritten.
+Between releases the manifest can lag the latest public version, because only a release raises it: 16.0.0 raised it from 1.13.6 to 1.16.2. Historical `versions.json` entries are never rewritten.
 
 ## Releasing
 
