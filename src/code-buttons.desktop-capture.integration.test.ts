@@ -163,7 +163,7 @@ function buildNote(): string {
 
     A script belongs beside the note that explains it:
 
-    \`\`\`code-button
+    \`\`\`codescript-toolkit-button
     ---
     caption: Count the notes in this vault
     ---
@@ -173,7 +173,7 @@ function buildNote(): string {
 
     TypeScript works too, types and all:
 
-    \`\`\`code-button
+    \`\`\`codescript-toolkit-button
     ---
     caption: Longest chapter title
     ---

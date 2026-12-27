@@ -132,7 +132,7 @@ beforeAll(() => {
     // eslint-disable-next-line unicorn/name-replacements -- An arbitrary fixture name in a test, not a member of the plugin's own surface.
     [`${SCRIPTS_DIR}/module.json`]: JSON.stringify({ key: 'val', num: 7 }),
     [`${SCRIPTS_DIR}/module.md`]: dedent`
-      \`\`\`code-script
+      \`\`\`codescript-toolkit-script
       export const mdValue = "from-markdown";
       \`\`\`
     `,

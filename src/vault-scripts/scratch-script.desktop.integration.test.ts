@@ -25,7 +25,7 @@ beforeAll(async () => {
     [`${MODULES_ROOT}/${SCRATCH_SCRIPT_PATH}`]: dedent`
       # Scratch
 
-      \`\`\`code-script
+      \`\`\`codescript-toolkit-script
       import type { App } from 'obsidian';
 
       export async function invoke(app: App): Promise<void> {
@@ -126,7 +126,7 @@ describe('ScratchScript integration', () => {
       vaultPath: vaultPath()
     });
 
-    expect(result.content).toContain('```code-script');
+    expect(result.content).toContain('```codescript-toolkit-script');
     expect(result.content).toContain('export async function invoke(app: App): Promise<void>');
     expect(result.isInvoked).toBe(false);
   });

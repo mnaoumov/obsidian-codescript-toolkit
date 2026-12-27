@@ -4,17 +4,23 @@ import { SyntaxHighlightingComponent } from '@mnaoumov/obsidian-lib/components/s
 import { addErrorHandler } from '@mnaoumov/typescript-lib/async';
 import { loadPrism } from '@obsidian-typings/obsidian-public-latest/implementations';
 
-export const CODE_SCRIPT_BLOCK_LANGUAGE = 'code-script';
+import {
+  CODE_SCRIPT_BLOCK_LANGUAGE,
+  isCodeBlockLanguageTaken,
+  OLD_CODE_SCRIPT_BLOCK_LANGUAGE
+} from '../code-block-names/code-block-languages.ts';
 
 /**
- * Highlights the `code-script` fence as TypeScript, in the editor and in reading view.
+ * Highlights the `codescript-toolkit-script` fence, and the old `code-script` one, as TypeScript, in the editor and in
+ * reading view.
  *
  * The first Prism load of a session costs well over 100 ms, and the plugin's `onload` waits for this component. So only
  * the editor half, which loads nothing, is registered while loading. The reading-view half is registered when the first
- * `code-script` fence is rendered.
+ * such fence is rendered.
  */
 export class CodeScriptCodeHighlighterComponent extends SyntaxHighlightingComponent {
   private isPrismLanguageRegistered = false;
+  private languages: string[] = [];
   private prismLanguageRegistration?: Promise<void>;
 
   public constructor(private readonly markdownPostProcessorRegistrar: MarkdownPostProcessorRegistrar) {
@@ -23,20 +29,28 @@ export class CodeScriptCodeHighlighterComponent extends SyntaxHighlightingCompon
 
   public override async onloadAsync(): Promise<void> {
     await super.onloadAsync();
-    await this.registerCodeBlockLanguage({
-      editorMode: 'text/typescript',
-      language: CODE_SCRIPT_BLOCK_LANGUAGE
-    });
+    this.languages = [CODE_SCRIPT_BLOCK_LANGUAGE];
+    // Another plugin that already uses the old name highlights it as it wants.
+    if (!isCodeBlockLanguageTaken(OLD_CODE_SCRIPT_BLOCK_LANGUAGE)) {
+      this.languages.push(OLD_CODE_SCRIPT_BLOCK_LANGUAGE);
+    }
+
+    for (const language of this.languages) {
+      await this.registerCodeBlockLanguage({
+        editorMode: 'text/typescript',
+        language
+      });
+    }
     this.markdownPostProcessorRegistrar.registerMarkdownPostProcessor({
       postProcessor: (element) => this.processElement(element)
     });
   }
 
   private async highlight(codeEls: HTMLElement[]): Promise<void> {
-    this.prismLanguageRegistration ??= this.registerCodeScriptPrismLanguage();
+    this.prismLanguageRegistration ??= this.registerCodeScriptPrismLanguages();
     await this.prismLanguageRegistration;
 
-    // Obsidian may have highlighted these fences before the language was registered, which left them plain.
+    // Obsidian may have highlighted these fences before the languages were registered, which left them plain.
     const prism = await loadPrism();
     for (const codeEl of codeEls) {
       prism.highlightElement(codeEl);
@@ -44,12 +58,12 @@ export class CodeScriptCodeHighlighterComponent extends SyntaxHighlightingCompon
   }
 
   private async processElement(element: HTMLElement): Promise<void> {
-    // Once the language is registered, Obsidian highlights the fence itself.
+    // Once the languages are registered, Obsidian highlights the fence itself.
     if (this.isPrismLanguageRegistered) {
       return;
     }
 
-    const codeEls = [...element.querySelectorAll<HTMLElement>(`:scope code.language-${CODE_SCRIPT_BLOCK_LANGUAGE}`)];
+    const codeEls = [...element.querySelectorAll<HTMLElement>(this.languages.map((language) => `:scope code.language-${language}`).join(', '))];
     if (codeEls.length === 0) {
       return;
     }
@@ -58,11 +72,13 @@ export class CodeScriptCodeHighlighterComponent extends SyntaxHighlightingCompon
     await addErrorHandler(() => this.highlight(codeEls));
   }
 
-  private async registerCodeScriptPrismLanguage(): Promise<void> {
-    await this.registerPrismLanguage({
-      grammar: 'typescript',
-      language: CODE_SCRIPT_BLOCK_LANGUAGE
-    });
+  private async registerCodeScriptPrismLanguages(): Promise<void> {
+    for (const language of this.languages) {
+      await this.registerPrismLanguage({
+        grammar: 'typescript',
+        language
+      });
+    }
     this.isPrismLanguageRegistered = true;
   }
 }

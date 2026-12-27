@@ -17,7 +17,7 @@ const POLL_TIMEOUT_MS = 10_000;
 beforeAll(() => {
   getTemporaryVault().populate({
     [FIXTURE_PATH]: dedent`
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       shouldAutoRun: true
       shouldShowSystemMessages: false
@@ -132,7 +132,7 @@ describe('Smoke test', () => {
         const reloadResult = fixtures.pluginReloadResult;
         return {
           reloadResult,
-          renderedBlockCount: view?.containerEl.querySelectorAll(':scope .markdown-reading-view .block-language-code-button').length ?? 0
+          renderedBlockCount: view?.containerEl.querySelectorAll(':scope .markdown-reading-view .block-language-codescript-toolkit-button').length ?? 0
         };
       },
       input: { fixturePath: FIXTURE_PATH, intervalMs: POLL_INTERVAL_MS, timeoutMs: POLL_TIMEOUT_MS },

@@ -63,6 +63,10 @@ import { FixSourceMapBabelPlugin } from '../babel/fix-source-map-babel-plugin.ts
 import { ReplaceDynamicImportBabelPlugin } from '../babel/replace-dynamic-import-babel-plugin.ts';
 import { WrapInRequireFunctionBabelPlugin } from '../babel/wrap-in-require-function-babel-plugin.ts';
 import {
+  CODE_SCRIPT_BLOCK_LANGUAGE,
+  OLD_CODE_SCRIPT_BLOCK_LANGUAGE
+} from '../code-block-names/code-block-languages.ts';
+import {
   CachedModuleProxyHandler,
   EMPTY_MODULE_SYMBOL
 } from '../special-modules/cached-module-proxy-handler.ts';
@@ -77,7 +81,6 @@ import {
   CacheInvalidationMode,
   ModuleType
 } from '../types.ts';
-import { CODE_SCRIPT_BLOCK_LANGUAGE } from '../vault-scripts/code-script-code-highlighter-component.ts';
 import { getCodeScriptToolkitNoteSettingsFromContent } from '../vault-scripts/code-script-toolkit-note-settings.ts';
 import {
   checkShouldTranspile,
@@ -1726,7 +1729,7 @@ export function extractCodeScript(params: ExtractCodeScriptParams): ExtractCodeS
   const codes: Code[] = [];
 
   visit(root, 'code', (code: Code) => {
-    if (code.lang !== CODE_SCRIPT_BLOCK_LANGUAGE) {
+    if (code.lang !== CODE_SCRIPT_BLOCK_LANGUAGE && code.lang !== OLD_CODE_SCRIPT_BLOCK_LANGUAGE) {
       return;
     }
 

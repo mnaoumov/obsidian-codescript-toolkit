@@ -15,6 +15,7 @@ import { ensureNonNullable } from '@mnaoumov/typescript-lib/type-guards';
 import { waitForAllAsyncOperations } from '@mnaoumov/typescript-test-toolkit/async-operation-tracking';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import {
+  MarkdownPreviewRenderer,
   Menu,
   setIcon
 } from 'obsidian';
@@ -26,6 +27,7 @@ import {
   vi
 } from 'vitest';
 
+import type { OldCodeBlockNamesReplacer } from '../code-block-names/old-code-block-names-replacer.ts';
 import type { RequireHandlerFactoryComponent } from '../require-handlers/require-handler-factory.ts';
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
 // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
@@ -36,6 +38,8 @@ import type {
 } from './code-button-block-config.ts';
 import type { CodeButtonContext } from './code-button-context.ts';
 
+import { OldCodeBlockNamesNoticeState } from '../code-block-names/old-code-block-names-notice-state.ts';
+import { PluginSettings } from '../settings/plugin-settings.ts';
 import { SourceVisibility } from './code-button-block-config.ts';
 import {
   CodeButtonBlockComponent,
@@ -242,7 +246,7 @@ interface ButtonCreateElOptions {
 }
 
 describe('insertSampleCodeButton', () => {
-  it('should insert a code-button block at the cursor position', () => {
+  it('should insert a codescript-toolkit-button block at the cursor position', () => {
     const partialEditor: Partial<Editor> = {
       getCursor: vi.fn().mockReturnValue({ ch: 0, line: 0 }),
       getLine: vi.fn().mockReturnValue(''),
@@ -254,7 +258,7 @@ describe('insertSampleCodeButton', () => {
 
     expect(mockEditor.replaceSelection).toHaveBeenCalledOnce();
     const insertedText = vi.mocked(mockEditor.replaceSelection).mock.calls[0]?.[0] ?? '';
-    expect(insertedText).toContain('```code-button');
+    expect(insertedText).toContain('```codescript-toolkit-button');
     expect(insertedText).toContain('// Code');
   });
 
@@ -311,9 +315,14 @@ describe('CodeButtonBlockComponent', () => {
   let mockPluginSettingsComponent: PluginSettingsComponent;
   let mockRequireHandlerFactoryComponent: RequireHandlerFactoryComponent;
   let mockTemporaryPluginRegistry: TempPluginRegistryComponent;
+  let mockReplace: Mock<OldCodeBlockNamesReplacer['replace']>;
+  let noticeState: OldCodeBlockNamesNoticeState;
 
   beforeEach(() => {
     vi.clearAllMocks();
+    Object.assign(MarkdownPreviewRenderer, { codeBlockPostProcessors: {} });
+    mockReplace = vi.fn<OldCodeBlockNamesReplacer['replace']>().mockResolvedValue();
+    noticeState = OldCodeBlockNamesNoticeState.Pending;
 
     const partialApp: Partial<App> = { vault: {} as App['vault'] };
     mockApp = partialApp as App;
@@ -321,7 +330,10 @@ describe('CodeButtonBlockComponent', () => {
       registerMarkdownCodeBlockProcessor: vi.fn()
     };
     const partialPluginSettings: Partial<PluginSettingsComponent> = {
-      parseDefaultCodeButtonConfig: vi.fn().mockReturnValue({})
+      parseDefaultCodeButtonConfig: vi.fn().mockReturnValue({}),
+      get settings() {
+        return Object.assign(new PluginSettings(), { oldCodeBlockNamesNoticeState: noticeState });
+      }
     };
     mockPluginSettingsComponent = partialPluginSettings as PluginSettingsComponent;
     const partialRequireHandlerFactoryComponent: Partial<RequireHandlerFactoryComponent> = {
@@ -340,6 +352,7 @@ describe('CodeButtonBlockComponent', () => {
     component = new CodeButtonBlockComponent({
       app: mockApp,
       markdownCodeBlockProcessorRegistrar: mockMarkdownCodeBlockProcessorRegistrar,
+      oldCodeBlockNamesReplacer: strictProxy<OldCodeBlockNamesReplacer>({ replace: mockReplace }),
       pluginNoticeComponent: strictProxy<PluginNoticeComponent>({ showNotice: mockShowNotice }),
       pluginSettingsComponent: mockPluginSettingsComponent,
       RequireHandlerFactoryComponent: mockRequireHandlerFactoryComponent,
@@ -350,14 +363,65 @@ describe('CodeButtonBlockComponent', () => {
   });
 
   describe('onload', () => {
-    it('should register a markdown code block processor for code-button', () => {
+    it.each(['codescript-toolkit-button', 'code-button'])('should register a markdown code block processor for %s', (language) => {
       component.load();
 
       expect(mockMarkdownCodeBlockProcessorRegistrar.registerMarkdownCodeBlockProcessor).toHaveBeenCalledWith({
         handler: expect.any(Function) as unknown,
-        language: 'code-button',
+        language,
         lifetimeOwner: component
       });
+    });
+
+    it('should leave the old name to another plugin that uses it', () => {
+      Object.assign(MarkdownPreviewRenderer, { codeBlockPostProcessors: { 'code-button': vi.fn() } });
+
+      component.load();
+
+      expect(vi.mocked(mockMarkdownCodeBlockProcessorRegistrar.registerMarkdownCodeBlockProcessor).mock.calls.map(([params]) => params.language)).toEqual(['codescript-toolkit-button']);
+    });
+  });
+
+  describe('old name hint', () => {
+    async function renderHint(language: string, source = 'code'): Promise<HTMLElement> {
+      component.load();
+      const registration = vi.mocked(mockMarkdownCodeBlockProcessorRegistrar.registerMarkdownCodeBlockProcessor).mock.calls.find(([params]) => params.language === language);
+      const el = createDiv();
+      await registration?.[0].handler(source, el, castTo<MarkdownPostProcessorContext>({ sourcePath: 'test.md' }));
+      return el.querySelector<HTMLElement>(':scope > .old-code-block-name-hint') ?? createDiv();
+    }
+
+    it('should tell the new name under a block with the old name, and offer the replacement', async () => {
+      const hintEl = await renderHint('code-button');
+
+      expect(hintEl.textContent).toBe('code-button is now called codescript-toolkit-button. Replace the old names in this vault');
+
+      const $event = new MouseEvent('click', { cancelable: true });
+      hintEl.querySelector(':scope a')?.dispatchEvent($event);
+      await waitForAllAsyncOperations();
+
+      expect($event.defaultPrevented).toBe(true);
+      expect(mockReplace).toHaveBeenCalledOnce();
+    });
+
+    it('should show nothing under a block with the new name', async () => {
+      const hintEl = await renderHint('codescript-toolkit-button');
+
+      expect(hintEl.textContent).toBe('');
+    });
+
+    it('should show nothing in a raw block', async () => {
+      const hintEl = await renderHint('code-button', '---\nisRaw: true\n---\ncode');
+
+      expect(hintEl.textContent).toBe('');
+    });
+
+    it('should show nothing once the user asked not to be told again', async () => {
+      noticeState = OldCodeBlockNamesNoticeState.Dismissed;
+
+      const hintEl = await renderHint('code-button');
+
+      expect(hintEl.textContent).toBe('');
     });
   });
 

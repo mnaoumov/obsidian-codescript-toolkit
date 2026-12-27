@@ -7,6 +7,7 @@ import type {
 } from '@obsidian-typings/obsidian-public-latest';
 
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
+import { MarkdownPreviewRenderer } from 'obsidian';
 import {
   beforeEach,
   describe,
@@ -17,8 +18,9 @@ import {
 
 import {
   CODE_BUTTON_BLOCK_LANGUAGE,
-  CodeButtonCodeHighlighterComponent
-} from './code-button-code-highlighter-component.ts';
+  OLD_CODE_BUTTON_BLOCK_LANGUAGE
+} from '../code-block-names/code-block-languages.ts';
+import { CodeButtonCodeHighlighterComponent } from './code-button-code-highlighter-component.ts';
 
 interface Mocks {
   readonly getMode: ReturnType<typeof createGetModeMock>;
@@ -34,26 +36,29 @@ vi.mock('@obsidian-typings/obsidian-public-latest/implementations', () => ({
   loadPrism: loadPrismMock
 }));
 
-describe('CODE_BUTTON_BLOCK_LANGUAGE', () => {
-  it('should equal "code-button"', () => {
-    expect(CODE_BUTTON_BLOCK_LANGUAGE).toBe('code-button');
-  });
-});
-
 describe('CodeButtonCodeHighlighterComponent', () => {
   let mocks: Mocks;
   let component: CodeButtonCodeHighlighterComponent;
 
   beforeEach(() => {
+    Object.assign(MarkdownPreviewRenderer, { codeBlockPostProcessors: {} });
     mocks = createMocks();
     component = new CodeButtonCodeHighlighterComponent();
   });
 
   describe('onloadAsync', () => {
-    it('should register the editor mode for code-button', async () => {
+    it('should register the editor mode for the new and the old name', async () => {
       await component.loadWithPromises();
 
-      expect(mocks.modes[CODE_BUTTON_BLOCK_LANGUAGE]).toBeDefined();
+      expect(Object.keys(mocks.modes)).toEqual([CODE_BUTTON_BLOCK_LANGUAGE, OLD_CODE_BUTTON_BLOCK_LANGUAGE]);
+    });
+
+    it('should leave the old name to another plugin that uses it', async () => {
+      Object.assign(MarkdownPreviewRenderer, { codeBlockPostProcessors: { [OLD_CODE_BUTTON_BLOCK_LANGUAGE]: vi.fn() } });
+
+      await component.loadWithPromises();
+
+      expect(Object.keys(mocks.modes)).toEqual([CODE_BUTTON_BLOCK_LANGUAGE]);
     });
 
     it('should highlight the fence as TypeScript in the editor', async () => {

@@ -107,7 +107,7 @@ beforeAll(async () => {
     [`${SCRIPTS_DIR}/module.cjs`]: 'exports.value = "emulate-mobile-ok";',
     [`${SCRIPTS_DIR}/module.json`]: JSON.stringify({ mobile: true }),
     [`${SCRIPTS_DIR}/module.md`]: dedent`
-      \`\`\`code-script
+      \`\`\`codescript-toolkit-script
       export const mdValue = "mobile-md";
       \`\`\`
     `,

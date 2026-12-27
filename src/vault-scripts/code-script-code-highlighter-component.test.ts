@@ -15,6 +15,7 @@ import {
 } from '@mnaoumov/typescript-lib/error';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { ensureNonNullable } from '@mnaoumov/typescript-lib/type-guards';
+import { MarkdownPreviewRenderer } from 'obsidian';
 import {
   beforeEach,
   describe,
@@ -25,8 +26,9 @@ import {
 
 import {
   CODE_SCRIPT_BLOCK_LANGUAGE,
-  CodeScriptCodeHighlighterComponent
-} from './code-script-code-highlighter-component.ts';
+  OLD_CODE_SCRIPT_BLOCK_LANGUAGE
+} from '../code-block-names/code-block-languages.ts';
+import { CodeScriptCodeHighlighterComponent } from './code-script-code-highlighter-component.ts';
 
 interface Mocks {
   readonly getMode: ReturnType<typeof createGetModeMock>;
@@ -48,27 +50,32 @@ vi.mock('@obsidian-typings/obsidian-public-latest/implementations', () => ({
 const FENCE_CODE = 'const x = 1;';
 const TYPESCRIPT_GRAMMAR: Grammar = { keyword: /\bconst\b/ };
 
-describe('CODE_SCRIPT_BLOCK_LANGUAGE', () => {
-  it('should equal "code-script"', () => {
-    expect(CODE_SCRIPT_BLOCK_LANGUAGE).toBe('code-script');
-  });
-});
-
 describe('CodeScriptCodeHighlighterComponent', () => {
   let mocks: Mocks;
   let component: CodeScriptCodeHighlighterComponent;
 
   beforeEach(() => {
+    Object.assign(MarkdownPreviewRenderer, { codeBlockPostProcessors: {} });
     mocks = createMocks();
     mocks.prism.languages['typescript'] = TYPESCRIPT_GRAMMAR;
     component = new CodeScriptCodeHighlighterComponent({ registerMarkdownPostProcessor: mocks.registerMarkdownPostProcessor });
   });
 
   describe('onloadAsync', () => {
-    it('should register the editor mode for code-script', async () => {
+    it('should register the editor mode for the new and the old name', async () => {
       await component.loadWithPromises();
 
-      expect(mocks.modes[CODE_SCRIPT_BLOCK_LANGUAGE]).toBeDefined();
+      expect(Object.keys(mocks.modes)).toEqual([CODE_SCRIPT_BLOCK_LANGUAGE, OLD_CODE_SCRIPT_BLOCK_LANGUAGE]);
+    });
+
+    it('should leave the old name to another plugin that uses it', async () => {
+      Object.assign(MarkdownPreviewRenderer, { codeBlockPostProcessors: { [OLD_CODE_SCRIPT_BLOCK_LANGUAGE]: vi.fn() } });
+
+      await component.loadWithPromises();
+      await mocks.postProcess(createSection(OLD_CODE_SCRIPT_BLOCK_LANGUAGE));
+
+      expect(Object.keys(mocks.modes)).toEqual([CODE_SCRIPT_BLOCK_LANGUAGE]);
+      expect(mocks.highlightElement).not.toHaveBeenCalled();
     });
 
     it('should highlight the fence as TypeScript in the editor', async () => {
@@ -97,7 +104,7 @@ describe('CodeScriptCodeHighlighterComponent', () => {
   });
 
   describe('post-processor', () => {
-    it('should not load Prism for an element without a code-script fence', async () => {
+    it('should not load Prism for an element without a script fence', async () => {
       await component.loadWithPromises();
 
       await mocks.postProcess(createSection('typescript'));
@@ -105,13 +112,16 @@ describe('CodeScriptCodeHighlighterComponent', () => {
       expect(loadPrismMock).not.toHaveBeenCalled();
     });
 
-    it('should alias the code-script Prism language to typescript and highlight the fence', async () => {
+    it.each([
+      CODE_SCRIPT_BLOCK_LANGUAGE,
+      OLD_CODE_SCRIPT_BLOCK_LANGUAGE
+    ])('should alias the %s Prism language to typescript and highlight the fence', async (language) => {
       await component.loadWithPromises();
-      const sectionEl = createSection(CODE_SCRIPT_BLOCK_LANGUAGE);
+      const sectionEl = createSection(language);
 
       await mocks.postProcess(sectionEl);
 
-      expect(mocks.prism.languages[CODE_SCRIPT_BLOCK_LANGUAGE]).toBe(TYPESCRIPT_GRAMMAR);
+      expect(mocks.prism.languages[language]).toBe(TYPESCRIPT_GRAMMAR);
       expect(mocks.highlightElement.mock.calls).toEqual([[sectionEl.querySelector(':scope code')]]);
     });
 

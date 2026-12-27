@@ -347,7 +347,7 @@ describe('extractCodeScript', () => {
   const SIMPLE_MD_WITH_CODE_SCRIPT = dedent`
     # Test
 
-    \`\`\`code-script
+    \`\`\`codescript-toolkit-script
     console.log('hello');
     \`\`\`
   `;
@@ -356,6 +356,12 @@ describe('extractCodeScript', () => {
     const result = extractCodeScript({ md: SIMPLE_MD_WITH_CODE_SCRIPT, path: 'test.md', pluginName: 'CodeScript Toolkit' });
     expect(result.code).toBe('console.log(\'hello\');');
     expect(result.codeScriptName).toBeUndefined();
+  });
+
+  it('should extract a block with the old name', () => {
+    const md = '```code-script\nold();\n```';
+
+    expect(extractCodeScript({ md, path: 'test.md', pluginName: 'CodeScript Toolkit' }).code).toBe('old();');
   });
 
   it('should throw when no code-script block is found', () => {
@@ -367,21 +373,21 @@ describe('extractCodeScript', () => {
       \`\`\`
     `;
 
-    expect(() => extractCodeScript({ md, path: 'test.md', pluginName: 'CodeScript Toolkit' })).toThrow('No code-script code block found in \'test.md\'.');
+    expect(() => extractCodeScript({ md, path: 'test.md', pluginName: 'CodeScript Toolkit' })).toThrow('No codescript-toolkit-script code block found in \'test.md\'.');
   });
 
   it('should throw when markdown has no code blocks at all', () => {
     const md = '# Just a heading\n\nSome text.';
-    expect(() => extractCodeScript({ md, path: 'empty.md', pluginName: 'CodeScript Toolkit' })).toThrow('No code-script code block found in \'empty.md\'.');
+    expect(() => extractCodeScript({ md, path: 'empty.md', pluginName: 'CodeScript Toolkit' })).toThrow('No codescript-toolkit-script code block found in \'empty.md\'.');
   });
 
   it('should extract the first code-script block when multiple exist', () => {
     const md = dedent`
-      \`\`\`code-script
+      \`\`\`codescript-toolkit-script
       first();
       \`\`\`
 
-      \`\`\`code-script
+      \`\`\`codescript-toolkit-script
       second();
       \`\`\`
     `;
@@ -392,7 +398,7 @@ describe('extractCodeScript', () => {
 
   it('should extract named code-script using query parameter', () => {
     const md = dedent`
-      \`\`\`code-script
+      \`\`\`codescript-toolkit-script
       // codeScriptName: myScript
       console.log('named');
       \`\`\`
@@ -405,7 +411,7 @@ describe('extractCodeScript', () => {
 
   it('should throw when named code-script is not found', () => {
     const md = dedent`
-      \`\`\`code-script
+      \`\`\`codescript-toolkit-script
       console.log('no name');
       \`\`\`
     `;
@@ -417,7 +423,7 @@ describe('extractCodeScript', () => {
 
   it('should throw for invalid query parameter', () => {
     const md = dedent`
-      \`\`\`code-script
+      \`\`\`codescript-toolkit-script
       console.log('hello');
       \`\`\`
     `;
@@ -432,12 +438,12 @@ describe('extractCodeScript', () => {
         defaultCodeScriptName: myDefault
       ---
 
-      \`\`\`code-script
+      \`\`\`codescript-toolkit-script
       // codeScriptName: myDefault
       console.log('default');
       \`\`\`
 
-      \`\`\`code-script
+      \`\`\`codescript-toolkit-script
       console.log('other');
       \`\`\`
     `;
@@ -1590,7 +1596,7 @@ describe('RequireHandlerComponentBase', () => {
       handler.mockExistsFile.mockResolvedValue(true);
       handler.mockGetTimestamp.mockResolvedValue(100);
       handler.mockReadFile.mockResolvedValue(dedent`
-        \`\`\`code-script
+        \`\`\`codescript-toolkit-script
         console.log('hello');
         \`\`\`
       `);
@@ -2111,7 +2117,7 @@ describe('RequireHandlerComponentBase', () => {
         arrayBuffer: new ArrayBuffer(0),
         headers: { 'content-type': 'text/markdown' },
         text: dedent`
-          \`\`\`code-script
+          \`\`\`codescript-toolkit-script
           module.exports = { md: true };
           \`\`\`
         `
@@ -3819,11 +3825,11 @@ describe('RequireHandlerComponentBase', () => {
     it('should handle codes without position info', () => {
       // Create markdown with multiple code-script blocks but positions naturally assigned
       const md = dedent`
-        \`\`\`code-script
+        \`\`\`codescript-toolkit-script
         first();
         \`\`\`
 
-        \`\`\`code-script
+        \`\`\`codescript-toolkit-script
         second();
         \`\`\`
       `;

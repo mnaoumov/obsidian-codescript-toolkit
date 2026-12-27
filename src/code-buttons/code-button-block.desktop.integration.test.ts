@@ -19,7 +19,7 @@ beforeAll(() => {
 
   vault.populate({
     '_int-test-buttons/auto-run.md': dedent`
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       shouldAutoRun: true
       shouldShowSystemMessages: false
@@ -28,7 +28,7 @@ beforeAll(() => {
       \`\`\`
     `,
     '_int-test-buttons/basic.md': dedent`
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       window.__obsidianIntegrationTesting.fixtures.codeButtonResult = 42;
       \`\`\`
     `,
@@ -36,7 +36,7 @@ beforeAll(() => {
     '_int-test-buttons/dirty-editor.md': dedent`
       Intro line.
 
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       shouldAutoRun: true
       shouldShowSystemMessages: false
@@ -46,7 +46,7 @@ beforeAll(() => {
     `,
     // Regression fixture for GitHub issue #56: a code-button block near an empty code block followed by trailing unclosed text used to freeze Obsidian (catastrophic regex backtracking in the library's getCodeBlockMarkdownInfo, since fixed). Faithful reproduction, with console.log swapped for an auto-run flag the test can assert on.
     '_int-test-buttons/issue-56.md': dedent`
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       shouldAutoRun: true
       shouldShowSystemMessages: false
@@ -63,7 +63,7 @@ beforeAll(() => {
       some text
     `,
     '_int-test-buttons/raw.md': dedent`
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       isRaw: true
       shouldShowSystemMessages: false
@@ -72,7 +72,7 @@ beforeAll(() => {
       \`\`\`
     `,
     '_int-test-buttons/source-visibility.md': dedent`
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       caption: With source
       sourceVisibility: collapsed
@@ -81,7 +81,7 @@ beforeAll(() => {
       \`\`\`
     `,
     '_int-test-buttons/with-import.md': dedent`
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       shouldAutoRun: true
       shouldShowSystemMessages: false
@@ -123,16 +123,16 @@ describe('CodeButtonBlock integration', () => {
         }
 
         const processors: Record<string, unknown> = obsidianModule.MarkdownPreviewRenderer.codeBlockPostProcessors;
-        const isRegisteredBefore = Object.hasOwn(processors, 'code-button');
+        const isRegisteredBefore = Object.hasOwn(processors, 'codescript-toolkit-button');
         parent?.removeChild(blockComponent);
-        const isRegisteredAfterUnload = Object.hasOwn(processors, 'code-button');
+        const isRegisteredAfterUnload = Object.hasOwn(processors, 'codescript-toolkit-button');
         let reloadError: null | string = null;
         try {
           parent?.addChild(blockComponent);
         } catch (error) {
           reloadError = String(error);
         }
-        const isRegisteredAfterReload = Object.hasOwn(processors, 'code-button');
+        const isRegisteredAfterReload = Object.hasOwn(processors, 'codescript-toolkit-button');
         return { isRegisteredAfterReload, isRegisteredAfterUnload, isRegisteredBefore, reloadError };
       },
       input: { pluginId: 'fix-require-modules' },

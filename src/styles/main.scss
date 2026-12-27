@@ -41,6 +41,17 @@
     }
   }
 
+  &.old-code-block-name-hint {
+    color: var(--text-muted);
+    font-size: var(--font-ui-smaller);
+    margin: 4px 0;
+  }
+
+  &.old-code-block-names-file-list {
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+
   &.console-log-container {
     font-family: "Courier New", monospace;
     line-height: 1.5;

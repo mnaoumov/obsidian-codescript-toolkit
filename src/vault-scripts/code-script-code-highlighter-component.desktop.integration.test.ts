@@ -8,7 +8,7 @@ import {
   it
 } from 'vitest';
 
-const CODE_SCRIPT_BLOCK_LANGUAGE = 'code-script';
+const CODE_SCRIPT_BLOCK_LANGUAGE = 'codescript-toolkit-script';
 const EMBED_PATH = '_int-test-code-script-highlight/embed.md';
 const FIXTURE_PATH = '_int-test-code-script-highlight/fence.md';
 const PLUGIN_ID = 'fix-require-modules';
@@ -19,7 +19,7 @@ beforeAll(() => {
   getTemporaryVault().populate({
     [EMBED_PATH]: '![[_int-test-code-script-highlight/fence]]',
     [FIXTURE_PATH]: dedent`
-      \`\`\`code-script
+      \`\`\`codescript-toolkit-script
       const answer: number = 42;
       \`\`\`
     `

@@ -44,6 +44,21 @@ Hence: any heading that something links to is written kebab-case (`## Migrate-to
 
 **The site never publishes anything under `_assets/`**: the generator skips that folder, so an image a note embeds lives in `demo-vault/attachments/` instead, and a link to an `_assets/` fixture renders as plain text there. `codeBlockLanguages` maps the other plugins' block languages (`dataviewjs`, `datacorejs`, `js-engine` and the like) to the language they hold, so the site highlights them. The `docs/*.md` redirect stubs sit outside `docs/src` and are not on the site.
 
+## The code block names, old and new
+
+The blocks are `codescript-toolkit-button` and `codescript-toolkit-script`. A block name is global to the vault, so it starts with the plugin's name. The names before that, `code-button` and `code-script`, are aliases until the next major version, and everything about them lives in `src/code-block-names/`:
+
+- `code-block-languages.ts` holds the four names. An old name is registered only if no other plugin holds it (`isCodeBlockLanguageTaken`), because a second registration throws.
+- `old-code-block-names.ts` rewrites the word after the fence and nothing else. It finds the fences with Obsidian's own reading-view parser (`parseRemark`) **and** with `CommonMark`, because each sees blocks the other does not: only `CommonMark` sees a `code-script` inside a `%%` comment, which `require()` can load. A sample inside another code block is counted and left as is.
+- The replacement covers notes and the text cards of Canvas files, so templates kept as notes too. It does not reach hidden folders such as `.obsidian`, or scripts that write a block into a note.
+- The search runs after layout ready on each start, only while `oldCodeBlockNamesNoticeState` is `Pending`. No old names found sets it to `Done`, `Don't ask again` sets it to `Dismissed`, `Later` changes nothing.
+
+Two names did not change: the virtual paths `*.code-button.*` / `*.code-script.*` in stack traces, and the CSS classes `code-button-source-*`. Obsidian's own class did, from `.block-language-code-button` to `.block-language-codescript-toolkit-button`.
+
+**The demo vault, `README.md` and the docs site still show the old names.** `@mnaoumov/obsidian-dev-toolkit` looks for `code-button` in its button suite, coverage check and docs site, so they switch once it accepts both names, and before the release that carries the new ones.
+
+**Before removing the old names in the next major version**, remember that published demo vault archives install the latest `CodeScript Toolkit`, so an archive with old blocks stops working on that day.
+
 ## The bundled libraries vault scripts can require
 
 `src/special-modules/library-modules.ts` serves two libraries to vault scripts as special modules: `@mnaoumov/obsidian-lib` and `@mnaoumov/typescript-lib`. Each one is registered under its root name, under every non-wildcard export path, and under each export of those, read off its own `package.json` `exports`. A vault has no `node_modules`, so this is the only way a script gets them.
@@ -60,7 +75,7 @@ A new runtime import from another `@babel/*` package brings a second `Babel` bac
 
 ## Nothing in `onload` may load Prism
 
-The first `loadPrism()` of a session evaluates Obsidian's whole Prism bundle, and `onload` waits for its child components, so the time lands on this plugin's row of "Check startup time". Registering the `code-script` fence that way cost 124 to 204 ms on each of five desktop starts (Obsidian 1.16.2). `CodeScriptCodeHighlighterComponent` therefore registers only the CodeMirror half while loading (about 0.1 ms). The Prism half waits for the first rendered `code-script` fence: a markdown post-processor registers the language, then highlights that fence itself, because Obsidian may already have passed over it while the language was unknown. After that, Obsidian highlights every later fence.
+The first `loadPrism()` of a session evaluates Obsidian's whole Prism bundle, and `onload` waits for its child components, so the time lands on this plugin's row of "Check startup time". Registering the `codescript-toolkit-script` fence that way cost 124 to 204 ms on each of five desktop starts (Obsidian 1.16.2). `CodeScriptCodeHighlighterComponent` therefore registers only the CodeMirror half while loading (about 0.1 ms). The Prism half waits for the first rendered `code-script` fence: a markdown post-processor registers the language, then highlights that fence itself, because Obsidian may already have passed over it while the language was unknown. After that, Obsidian highlights every later fence.
 
 This was chosen over registering after layout ready and calling `rerenderPreviews`, which would load Prism on every start and leaves embeds, hover popovers and canvas cards plain. Two traps: a post-processor whose promise rejects keeps the whole view's render open, so failures go through `addErrorHandler`; and a desktop test cannot import the component for its language constant, because that pulls in `obsidian`, which does not exist at runtime there.
 
