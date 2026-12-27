@@ -70,7 +70,7 @@ beforeAll(async () => {
     [`${SCRIPTS_DIR}/module.cjs`]: 'exports.value = "android-ok";',
     [`${SCRIPTS_DIR}/module.json`]: JSON.stringify({ android: true }),
     [`${SCRIPTS_DIR}/module.md`]: dedent`
-      \`\`\`code-script
+      \`\`\`codescript-toolkit-script
       export const mdValue = "android-md";
       \`\`\`
     `,

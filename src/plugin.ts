@@ -9,6 +9,8 @@ import { PluginEventSourceImpl } from '@mnaoumov/obsidian-lib/plugin/plugin-even
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { ensureNonNullable } from '@mnaoumov/typescript-lib/type-guards';
 
+import { OldCodeBlockNamesNoticeComponent } from './code-block-names/old-code-block-names-notice-component.ts';
+import { OldCodeBlockNamesReplacer } from './code-block-names/old-code-block-names-replacer.ts';
 import { CodeButtonBlockComponent } from './code-buttons/code-button-block.ts';
 import { CodeButtonCodeHighlighterComponent } from './code-buttons/code-button-code-highlighter-component.ts';
 import { ClearCacheCommandHandler } from './command-handlers/clear-cache-command-handler.ts';
@@ -16,6 +18,7 @@ import { EditScratchScriptCommandHandler } from './command-handlers/edit-scratch
 import { InsertSampleCodeButtonCommandHandler } from './command-handlers/insert-sample-code-button-command-handler.ts';
 import { InvokeScriptChooseCommandHandler } from './command-handlers/invoke-script-choose-command-handler.ts';
 import { ReloadStartupScriptCommandHandler } from './command-handlers/reload-startup-script-command-handler.ts';
+import { ReplaceOldCodeBlockNamesCommandHandler } from './command-handlers/replace-old-code-block-names-command-handler.ts';
 import { RunEditorCodeAndInsertOutputCommandHandler } from './command-handlers/run-editor-code-and-insert-output-command-handler.ts';
 import { RunEditorCodeCommandHandler } from './command-handlers/run-editor-code-command-handler.ts';
 import { RunScratchScriptCommandHandler } from './command-handlers/run-scratch-script-command-handler.ts';
@@ -208,6 +211,13 @@ export class Plugin extends PluginBase {
       requireHandlerFactoryComponent: requireHandlerFactory
     });
 
+    const oldCodeBlockNamesReplacer = new OldCodeBlockNamesReplacer({
+      app: this.app,
+      pluginNoticeComponent: this.pluginNoticeComponent,
+      pluginSettingsComponent,
+      resourceLockComponent: this.resourceLockComponent
+    });
+
     this.addChild(new CodeScriptCodeHighlighterComponent(new PluginMarkdownPostProcessorRegistrar(this)));
     this.addChild(new CodeButtonCodeHighlighterComponent());
 
@@ -247,6 +257,7 @@ export class Plugin extends PluginBase {
         settingTab: pluginSettingsTab
       }),
       new ReloadStartupScriptCommandHandler(startupScriptComponent),
+      new ReplaceOldCodeBlockNamesCommandHandler(oldCodeBlockNamesReplacer),
       new RunEditorCodeAndInsertOutputCommandHandler(editorCodeRunner),
       new RunEditorCodeCommandHandler(editorCodeRunner),
       new RunScratchScriptCommandHandler(scratchScript),
@@ -279,12 +290,22 @@ export class Plugin extends PluginBase {
       new CodeButtonBlockComponent({
         app: this.app,
         markdownCodeBlockProcessorRegistrar,
+        oldCodeBlockNamesReplacer,
         pluginNoticeComponent: this.pluginNoticeComponent,
         pluginSettingsComponent,
         RequireHandlerFactoryComponent: requireHandlerFactory,
         resourceLockComponent: this.resourceLockComponent,
 
         tempPluginRegistry
+      })
+    );
+
+    this.addChild(
+      new OldCodeBlockNamesNoticeComponent({
+        app: this.app,
+        oldCodeBlockNamesReplacer,
+        pluginNoticeComponent: this.pluginNoticeComponent,
+        pluginSettingsComponent
       })
     );
   }

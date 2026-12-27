@@ -12,6 +12,7 @@ import type { Promisable } from 'type-fest';
 
 import { ComponentEx } from '@mnaoumov/obsidian-lib/components/component-ex';
 import { getFile } from '@mnaoumov/obsidian-lib/file-system';
+import { appendCodeBlock } from '@mnaoumov/obsidian-lib/html-element';
 import {
   getCodeBlockMarkdownInfo,
   replaceCodeBlock
@@ -40,15 +41,21 @@ import {
   stringifyYaml
 } from 'obsidian';
 
+import type { OldCodeBlockNamesReplacer } from '../code-block-names/old-code-block-names-replacer.ts';
 import type { RequireHandlerFactoryComponent } from '../require-handlers/require-handler-factory.ts';
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
 import type { CodeButtonBlockConfig } from './code-button-block-config.ts';
 import type { CodeButtonContext } from './code-button-context.ts';
 
+import {
+  CODE_BUTTON_BLOCK_LANGUAGE,
+  isCodeBlockLanguageTaken,
+  OLD_CODE_BUTTON_BLOCK_LANGUAGE
+} from '../code-block-names/code-block-languages.ts';
+import { OldCodeBlockNamesNoticeState } from '../code-block-names/old-code-block-names-notice-state.ts';
 // eslint-disable-next-line unicorn/name-replacements -- The `temp` in this plugin's temp-plugin API is documented public surface (demo-vault/07 Code buttons in depth/45 Code button context.md) that user scripts call by name, so it is vocabulary rather than an abbreviation.
 import { TempPluginRegistryComponent } from '../temp-plugins/temporary-plugin-registry.ts';
 import { SourceVisibility } from './code-button-block-config.ts';
-import { CODE_BUTTON_BLOCK_LANGUAGE } from './code-button-code-highlighter-component.ts';
 import { CodeButtonContextImplComponent } from './code-button-context-impl.ts';
 import { ConsoleWrapper } from './console-wrapper.ts';
 import { makeWrapperScript } from './make-wrapper-script.ts';
@@ -89,6 +96,7 @@ let lastButtonIndex = 0;
 interface CodeButtonBlockComponentConstructorParams {
   readonly app: App;
   readonly markdownCodeBlockProcessorRegistrar: MarkdownCodeBlockProcessorRegistrar;
+  readonly oldCodeBlockNamesReplacer: OldCodeBlockNamesReplacer;
   readonly pluginNoticeComponent: PluginNoticeComponent;
   readonly pluginSettingsComponent: PluginSettingsComponent;
   readonly RequireHandlerFactoryComponent: RequireHandlerFactoryComponent;
@@ -100,6 +108,7 @@ interface CodeButtonBlockComponentConstructorParams {
 interface CodeButtonBlockComponentProcessCodeButtonBlockParams {
   readonly context: MarkdownPostProcessorContext;
   readonly el: HTMLElement;
+  readonly isOldName?: boolean;
   readonly source: string;
 }
 
@@ -119,6 +128,7 @@ interface CodeButtonBlockComponentShowButtonMenuParams {
 export class CodeButtonBlockComponent extends ComponentEx {
   private readonly app: App;
   private readonly markdownCodeBlockProcessorRegistrar: MarkdownCodeBlockProcessorRegistrar;
+  private readonly oldCodeBlockNamesReplacer: OldCodeBlockNamesReplacer;
   private readonly pluginNoticeComponent: PluginNoticeComponent;
   private readonly pluginSettingsComponent: PluginSettingsComponent;
   private readonly RequireHandlerFactoryComponent: RequireHandlerFactoryComponent;
@@ -131,6 +141,7 @@ export class CodeButtonBlockComponent extends ComponentEx {
     this.app = params.app;
     this.resourceLockComponent = params.resourceLockComponent;
     this.markdownCodeBlockProcessorRegistrar = params.markdownCodeBlockProcessorRegistrar;
+    this.oldCodeBlockNamesReplacer = params.oldCodeBlockNamesReplacer;
     this.pluginNoticeComponent = params.pluginNoticeComponent;
     this.pluginSettingsComponent = params.pluginSettingsComponent;
     this.RequireHandlerFactoryComponent = params.RequireHandlerFactoryComponent;
@@ -139,18 +150,12 @@ export class CodeButtonBlockComponent extends ComponentEx {
   }
 
   public override onload(): void {
-    this.markdownCodeBlockProcessorRegistrar.registerMarkdownCodeBlockProcessor({
-      handler: async (source: string, el: HTMLElement, context: MarkdownPostProcessorContext): Promise<void> => {
-        await this.processCodeButtonBlock({
-          context,
-          el,
-          source
-        });
-      },
-      language: CODE_BUTTON_BLOCK_LANGUAGE,
-      // Unregisters the processor when this component unloads, not only when the plugin does, so reloading the component never throws `already registered`.
-      lifetimeOwner: this
-    });
+    this.registerProcessor(CODE_BUTTON_BLOCK_LANGUAGE);
+
+    // The old name has no plugin prefix, so another plugin may already use it. Registering it again would throw.
+    if (!isCodeBlockLanguageTaken(OLD_CODE_BUTTON_BLOCK_LANGUAGE)) {
+      this.registerProcessor(OLD_CODE_BUTTON_BLOCK_LANGUAGE);
+    }
   }
 
   private async handleClick(params: CodeButtonBlockComponentHandleClickParams): Promise<void> {
@@ -264,7 +269,7 @@ export class CodeButtonBlockComponent extends ComponentEx {
                 shouldShowSystemMessages: getBooleanArgument(markdownInfo.$arguments, 'systemMessages') ?? undefined,
                 shouldWrapConsole: getBooleanArgument(markdownInfo.$arguments, 'console') ?? undefined
               }));
-              const newCodeBlock = `\`\`\`code-button
+              const newCodeBlock = `\`\`\`${CODE_BUTTON_BLOCK_LANGUAGE}
   ---
   ${stringifyYaml(config)}---
   ${code}
@@ -350,6 +355,11 @@ export class CodeButtonBlockComponent extends ComponentEx {
       });
     }
 
+    // Never for `isRaw` blocks: whatever they render is the whole block.
+    if (params.isOldName && !fullConfig.isRaw && this.pluginSettingsComponent.settings.oldCodeBlockNamesNoticeState !== OldCodeBlockNamesNoticeState.Dismissed) {
+      this.renderOldNameHint(params.el);
+    }
+
     if (fullConfig.shouldAutoRun) {
       await thisWrapper.value.handleClick(createHandleClickParams());
     }
@@ -374,6 +384,39 @@ export class CodeButtonBlockComponent extends ComponentEx {
         escapedCaption: escapeForFileName(fullConfig.caption)
       };
     }
+  }
+
+  private registerProcessor(language: string): void {
+    this.markdownCodeBlockProcessorRegistrar.registerMarkdownCodeBlockProcessor({
+      handler: async (source: string, el: HTMLElement, context: MarkdownPostProcessorContext): Promise<void> => {
+        await this.processCodeButtonBlock({
+          context,
+          el,
+          isOldName: language === OLD_CODE_BUTTON_BLOCK_LANGUAGE,
+          source
+        });
+      },
+      language,
+      // Unregisters the processor when this component unloads, not only when the plugin does, so reloading the component never throws `already registered`.
+      lifetimeOwner: this
+    });
+  }
+
+  private renderOldNameHint(el: HTMLElement): void {
+    const hintEl = el.createDiv({ cls: 'fix-require-modules old-code-block-name-hint' });
+    appendCodeBlock(hintEl, OLD_CODE_BUTTON_BLOCK_LANGUAGE);
+    hintEl.appendText(' is now called ');
+    appendCodeBlock(hintEl, CODE_BUTTON_BLOCK_LANGUAGE);
+    hintEl.appendText('. ');
+    hintEl.createEl('a', { href: '#', text: 'Replace the old names in this vault' }, (link) => {
+      link.addEventListener(
+        'click',
+        convertAsyncToSync(async ($event: MouseEvent) => {
+          $event.preventDefault();
+          await this.oldCodeBlockNamesReplacer.replace();
+        })
+      );
+    });
   }
 
   private async renderSourcePanel(params: CodeButtonBlockComponentRenderSourcePanelParams): Promise<void> {
@@ -432,7 +475,7 @@ export class CodeButtonBlockComponent extends ComponentEx {
 
 export function insertSampleCodeButton(editor: Editor): void {
   const config = stringifyYaml(DEFAULT_CODE_BUTTON_BLOCK_CONFIG);
-  let newCodeBlock = `\`\`\`code-button
+  let newCodeBlock = `\`\`\`${CODE_BUTTON_BLOCK_LANGUAGE}
 ---
 ${config}---
 // Code

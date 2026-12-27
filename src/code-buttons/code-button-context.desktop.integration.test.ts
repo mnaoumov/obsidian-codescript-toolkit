@@ -24,7 +24,7 @@ beforeAll(() => {
 
   vault.populate({
     '_int-test-context-notes/auto-output-promise.md': dedent`
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       shouldAutoRun: true
       shouldAutoOutput: true
@@ -34,7 +34,7 @@ beforeAll(() => {
       \`\`\`
     `,
     '_int-test-context-notes/auto-output.md': dedent`
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       shouldAutoRun: true
       shouldAutoOutput: true
@@ -46,7 +46,7 @@ beforeAll(() => {
     '_int-test-context-notes/insert-after.md': dedent`
       Some text before.
 
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       shouldAutoRun: true
       shouldShowSystemMessages: false
@@ -59,7 +59,7 @@ beforeAll(() => {
     '_int-test-context-notes/insert-before.md': dedent`
       Some text before.
 
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       shouldAutoRun: true
       shouldShowSystemMessages: false
@@ -72,7 +72,7 @@ beforeAll(() => {
     '_int-test-context-notes/remove-after-success.md': dedent`
       Before.
 
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       shouldAutoRun: true
       shouldShowSystemMessages: false
@@ -88,7 +88,7 @@ beforeAll(() => {
     '_int-test-context-notes/remove-block.md': dedent`
       Before block.
 
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       shouldAutoRun: true
       shouldShowSystemMessages: false
@@ -99,7 +99,7 @@ beforeAll(() => {
       After block.
     `,
     '_int-test-context-notes/render-markdown.md': dedent`
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       shouldAutoRun: true
       shouldShowSystemMessages: false
@@ -110,7 +110,7 @@ beforeAll(() => {
     '_int-test-context-notes/replace-block.md': dedent`
       Before block.
 
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       shouldAutoRun: true
       shouldShowSystemMessages: false
@@ -121,7 +121,7 @@ beforeAll(() => {
       After block.
     `,
     '_int-test-context-notes/wrap-console.md': dedent`
-      \`\`\`code-button
+      \`\`\`codescript-toolkit-button
       ---
       shouldAutoRun: true
       shouldWrapConsole: true
@@ -261,7 +261,7 @@ describe('CodeButtonContext integration', () => {
           intervalInMilliseconds: intervalMs,
           async predicate(): Promise<boolean> {
             const current = await readContent();
-            return current !== null && !current.includes('code-button');
+            return current !== null && !current.includes('codescript-toolkit-button');
           },
           timeoutInMilliseconds: timeoutMs
         });
@@ -278,7 +278,7 @@ describe('CodeButtonContext integration', () => {
       vaultPath: vaultPath()
     });
 
-    expect(result.content).not.toContain('code-button');
+    expect(result.content).not.toContain('codescript-toolkit-button');
     expect(result.content).toContain('Before block.');
     expect(result.content).toContain('After block.');
   });
@@ -299,7 +299,7 @@ describe('CodeButtonContext integration', () => {
           intervalInMilliseconds: intervalMs,
           async predicate(): Promise<boolean> {
             const current = await readContent();
-            if (current !== null && current.includes('Replacement text.') && !current.includes('code-button')) {
+            if (current !== null && current.includes('Replacement text.') && !current.includes('codescript-toolkit-button')) {
               observed.content = current;
               return true;
             }
@@ -319,7 +319,7 @@ describe('CodeButtonContext integration', () => {
       vaultPath: vaultPath()
     });
 
-    expect(result.content).not.toContain('code-button');
+    expect(result.content).not.toContain('codescript-toolkit-button');
     expect(result.content).toContain('Replacement text.');
     expect(result.content).toContain('Before block.');
     expect(result.content).toContain('After block.');
@@ -435,7 +435,7 @@ describe('CodeButtonContext integration', () => {
           async predicate(): Promise<boolean> {
             const isExecuted = fixtures.removeAfterSuccess === true;
             const current = await readContent();
-            return isExecuted && current !== null && !current.includes('code-button');
+            return isExecuted && current !== null && !current.includes('codescript-toolkit-button');
           },
           timeoutInMilliseconds: timeoutMs
         });
@@ -457,6 +457,6 @@ describe('CodeButtonContext integration', () => {
     });
 
     expect(result.executed).toBe(true);
-    expect(result.content).not.toContain('code-button');
+    expect(result.content).not.toContain('codescript-toolkit-button');
   });
 });

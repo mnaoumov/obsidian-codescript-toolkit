@@ -18,6 +18,8 @@ const CODE_SCRIPT_TOOLKIT_SETTINGS = {
   defaultCodeButtonConfig: '---\nsourceVisibility: collapsed\n---',
   invocableScriptsFolder: 'Invocables',
   modulesRoot: '_assets/CodeScriptToolkit',
+  // The notes still use the old block names, so a real start would show the notice about them over every note.
+  oldCodeBlockNamesNoticeState: 'Dismissed',
   shouldHandleProtocolUrls: true,
   startupScriptPath: 'startup.ts'
 };

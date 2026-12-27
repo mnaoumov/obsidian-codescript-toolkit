@@ -12,11 +12,11 @@ import type { RequireHandlerFactoryComponent } from '../require-handlers/require
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
 import type { Script } from './script.ts';
 
-import { CODE_SCRIPT_BLOCK_LANGUAGE } from './code-script-code-highlighter-component.ts';
+import { CODE_SCRIPT_BLOCK_LANGUAGE } from '../code-block-names/code-block-languages.ts';
 
 /**
  * The note a missing scratch script is created with: a heading, one line saying what the note is for, and a
- * `code-script` block holding an empty `invoke()`.
+ * `codescript-toolkit-script` block holding an empty `invoke()`.
  */
 export const SCRATCH_SCRIPT_TEMPLATE = `# Scratch script
 
@@ -39,7 +39,7 @@ interface ScratchScriptConstructorParams {
 }
 
 /**
- * The scratch script: one note whose `code-script` block is rewritten for each one-off job and run by a command,
+ * The scratch script: one note whose `codescript-toolkit-script` block is rewritten for each one-off job and run by a command,
  * without opening the note.
  */
 export class ScratchScript {

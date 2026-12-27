@@ -19,6 +19,10 @@ import type { InvocableScriptsFolderTrust } from '../vault-scripts/invocable-scr
 import type { StartupScriptTrust } from '../vault-scripts/startup-script-trust.ts';
 import type { PluginSettings } from './plugin-settings.ts';
 
+import {
+  CODE_BUTTON_BLOCK_LANGUAGE,
+  CODE_SCRIPT_BLOCK_LANGUAGE
+} from '../code-block-names/code-block-languages.ts';
 import { DEFAULT_CODE_BUTTON_BLOCK_CONFIG } from '../code-buttons/code-button-block.ts';
 import { isSameOrUnderFolder } from '../vault-scripts/is-same-or-under-folder.ts';
 import { PathSuggest } from './path-suggest.ts';
@@ -226,7 +230,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
           this.settingEx({
             desc: createFragment((f) => {
               f.appendText('Path to the note holding the scratch script: a throwaway ');
-              appendCodeBlock(f, '```code-script');
+              appendCodeBlock(f, `\`\`\`${CODE_SCRIPT_BLOCK_LANGUAGE}`);
               f.appendText(' block run by the ');
               appendCodeBlock(f, 'Run scratch script');
               f.appendText(' command.');
@@ -318,7 +322,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
           this.settingEx({
             desc: createFragment((f) => {
               f.appendText('Default configuration applied to ');
-              appendCodeBlock(f, '```code-button');
+              appendCodeBlock(f, `\`\`\`${CODE_BUTTON_BLOCK_LANGUAGE}`);
               f.appendText(' blocks.');
             }),
             name: 'Default code button config',

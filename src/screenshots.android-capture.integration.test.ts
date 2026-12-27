@@ -316,7 +316,7 @@ function buildModuleNote(): string {
 
     Split the code out into a module and load it from the note:
 
-    \`\`\`code-button
+    \`\`\`codescript-toolkit-button
     ---
     caption: Greet this vault
     ---
@@ -341,7 +341,7 @@ function buildSubjectNote(): string {
 
     A script belongs beside the note that explains it:
 
-    \`\`\`code-button
+    \`\`\`codescript-toolkit-button
     ---
     caption: Count the notes in this vault
     ---
@@ -351,7 +351,7 @@ function buildSubjectNote(): string {
 
     TypeScript works too, types and all:
 
-    \`\`\`code-button
+    \`\`\`codescript-toolkit-button
     ---
     caption: Longest chapter title
     ---

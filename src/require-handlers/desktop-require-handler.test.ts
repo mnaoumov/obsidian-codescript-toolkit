@@ -2345,7 +2345,7 @@ describe('RequireHandlerDesktopComponent', () => {
 
   describe('requireMd', () => {
     it('should call extractCodeScript and requireString', () => {
-      mockFs.readFileSync.mockReturnValue('# Hello\n```code-script\nconsole.log("hi");\n```');
+      mockFs.readFileSync.mockReturnValue('# Hello\n```codescript-toolkit-script\nconsole.log("hi");\n```');
 
       const requireStringSpy = vi.spyOn(
         // eslint-disable-next-line no-restricted-syntax -- accessing private member in test
