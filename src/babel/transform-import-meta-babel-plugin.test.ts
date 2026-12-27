@@ -13,7 +13,7 @@ const TEST_FILENAME = 'test.ts';
 describe('transformImportMetaBabelPlugin', () => {
   it('should rewrite import.meta.url and inject the url import', () => {
     const code = transformCode('const u = import.meta.url;');
-    expect(code).toContain('import url from \'url\';');
+    expect(code).toContain('import url from \'node:url\';');
     expect(code).toContain('url.pathToFileURL(__filename).toString()');
     expect(code).not.toContain('import.meta');
   });
@@ -34,7 +34,7 @@ describe('transformImportMetaBabelPlugin', () => {
   it('should rewrite import.meta.resolve and inject the createRequire import', () => {
     const code = transformCode('const r = import.meta.resolve("dep");');
     expect(code).toContain('createRequire');
-    expect(code).toContain('from \'module\';');
+    expect(code).toContain('from \'node:module\';');
     expect(code).toContain('.resolve("dep")');
     expect(code).not.toContain('import.meta');
   });
@@ -50,7 +50,7 @@ describe('transformImportMetaBabelPlugin', () => {
     const code = transformCode('const url = 1; export const u = import.meta.url;');
     expect(code).toContain('const url = 1;');
     expect(code).toContain('_url.pathToFileURL(__filename).toString()');
-    expect(code).toContain('import _url from \'url\';');
+    expect(code).toContain('import _url from \'node:url\';');
   });
 
   it('should leave unknown import.meta properties untouched', () => {
