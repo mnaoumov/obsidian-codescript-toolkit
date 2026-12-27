@@ -14,6 +14,9 @@ const SCRIPTS_DIR = '_int-test-scripts';
 // Longer than the 2 s the async require used to wait for an in-flight load before handing back empty exports.
 const SLOW_MODULE_DELAY_MILLISECONDS = 2500;
 
+// What Windows and Linux each say about a `.node` file that is not a binary.
+const NATIVE_LOADING_ERROR_REG_EXP = /file too short|invalid ELF header|not a valid Win32 application/;
+
 function createMinimalAsar(fileName: string, content: string): Uint8Array {
   const fileBytes = new TextEncoder().encode(content);
   const headerJson = JSON.stringify({
@@ -1258,7 +1261,7 @@ describe('RequireHandler integration', () => {
 
       // The error should be a native loading error (invalid binary), not "unsupported module type"
       expect(result.errorMessage).not.toContain('unsupported');
-      expect(result.errorMessage).toContain('not a valid Win32 application');
+      expect(result.errorMessage).toMatch(NATIVE_LOADING_ERROR_REG_EXP);
     });
 
     it('should require a .node binary synchronously via native require', async () => {
@@ -1278,7 +1281,7 @@ describe('RequireHandler integration', () => {
 
       // The error should be a native loading error (invalid binary), not "unsupported module type"
       expect(result.errorMessage).not.toContain('unsupported');
-      expect(result.errorMessage).toContain('not a valid Win32 application');
+      expect(result.errorMessage).toMatch(NATIVE_LOADING_ERROR_REG_EXP);
     });
   });
 
