@@ -127,6 +127,7 @@ beforeAll(() => {
     [`${SCRIPTS_DIR}/cycle-sync-b.cjs`]: 'require(\'./cycle-sync-a.cjs\'); exports.b = true;',
     [`${SCRIPTS_DIR}/dummy.node`]: new Uint8Array([0x00, 0x01, 0x02, 0x03]),
     [`${SCRIPTS_DIR}/dynamic-target.mjs`]: 'export const dynValue = "dynamic-ok";',
+    [`${SCRIPTS_DIR}/import-meta.mjs`]: 'export const url = import.meta.url; export const resolvedPath = import.meta.resolve("./module.cjs");',
     [`${SCRIPTS_DIR}/module.cjs`]: 'exports.value = 42;',
     [`${SCRIPTS_DIR}/module.cts`]: 'exports.value = \'cts-\' + (1 + 2).toString();',
     // eslint-disable-next-line unicorn/name-replacements -- An arbitrary fixture name in a test, not a member of the plugin's own surface.
@@ -189,6 +190,20 @@ describe('RequireHandler integration', () => {
       });
 
       expect(result).toHaveProperty('value', 'esm-ok');
+    });
+
+    it('should require an ESM module that reads import.meta', async () => {
+      const result = await evalInObsidian({
+        async callback({ directory }) {
+          const requireAsync = Reflect.get(window, 'requireAsync') as RequireAsyncFunction;
+          return (await requireAsync(`//${directory}/import-meta.mjs`)) as Record<string, unknown>;
+        },
+        input: { directory: SCRIPTS_DIR },
+        vaultPath: vaultPath()
+      });
+
+      expect(result).toHaveProperty('url', expect.stringMatching(/^file:\/\/.*\/import-meta\.mjs$/));
+      expect(result).toHaveProperty('resolvedPath', expect.stringMatching(/[\\/]module\.cjs$/));
     });
 
     it('should require a TypeScript CTS module', async () => {
