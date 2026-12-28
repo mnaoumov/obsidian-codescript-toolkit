@@ -1040,7 +1040,7 @@ describe('RequireHandlerDesktopComponent', () => {
     });
   });
 
-  describe('fs lazy getter', () => {
+  describe('fs deferred getter', () => {
     it('should return cached _fs on subsequent calls', () => {
       // eslint-disable-next-line no-restricted-syntax -- accessing private member in test
       const fs1 = (handler as unknown as FsAccessor).fs;
@@ -1077,7 +1077,7 @@ describe('RequireHandlerDesktopComponent', () => {
     });
   });
 
-  describe('fsPromises lazy getter', () => {
+  describe('fsPromises deferred getter', () => {
     it('should return cached _fsPromises on subsequent calls', () => {
       // eslint-disable-next-line no-restricted-syntax -- accessing private member in test
       const fsp1 = (handler as unknown as FsPromisesAccessor).fsPromises;

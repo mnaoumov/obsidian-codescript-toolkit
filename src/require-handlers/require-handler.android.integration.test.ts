@@ -452,13 +452,13 @@ describe('RequireHandler Android integration', () => {
       const result = await evalInObsidian({
         async callback({ app, directory }) {
           const requireAsync = Reflect.get(window, 'requireAsync') as RequireAsyncFunction;
-          const dummyPath = `${directory}/dummy.node`;
-          const DUMMY_BYTE_VALUES = [0x00, 0x01, 0x02, 0x03];
-          const dummyContent = new Uint8Array(DUMMY_BYTE_VALUES);
-          await app.vault.adapter.writeBinary(dummyPath, dummyContent.buffer);
+          const samplePath = `${directory}/sample.node`;
+          const SAMPLE_BYTE_VALUES = [0x00, 0x01, 0x02, 0x03];
+          const sampleContent = new Uint8Array(SAMPLE_BYTE_VALUES);
+          await app.vault.adapter.writeBinary(samplePath, sampleContent.buffer);
 
           try {
-            await requireAsync(`//${dummyPath}`);
+            await requireAsync(`//${samplePath}`);
             return { error: '', threw: false };
           } catch (error: unknown) {
             return { error: (error as Error).message, threw: true };
