@@ -13,7 +13,7 @@ const COMMAND_ID = `fix-require-modules:invoke-script-file-${RELATIVE_SCRIPT_PAT
 const ADD_BUTTON_CAPTION = 'Add the deliberately broken script';
 const REMOVE_BUTTON_CAPTION = 'Remove the deliberately broken script';
 const EXPECTED_BUTTON_COUNT = 2;
-// The buttons sit roughly here in the note. Reading view renders lazily, so the view is scrolled to
+// The buttons sit roughly here in the note. Reading view renders on demand, so the view is scrolled to
 // them before they can be clicked; an approximate line is enough to bring their section into view.
 const BUTTONS_LINE = 140;
 // Each `evalInObsidian` is one `Runtime.evaluate`, which the CDP transport caps at 30 s — so every wait
@@ -143,7 +143,7 @@ describe('deprecated invokeCommand demo', () => {
           });
           await app.workspace.revealLeaf(leaf);
 
-          // Reading view renders lazily and both buttons are far below the fold, so the predicate scrolls
+          // Reading view renders on demand and both buttons are far below the fold, so the predicate scrolls
           // on every poll until they have materialized rather than waiting for a view that never grows.
           await waitUntil({
             intervalInMilliseconds: intervalMs,

@@ -285,7 +285,7 @@ const SCRIPT_WRAPPER_CONTEXT_KEYS = new TypeAsserter<ScriptWrapperContext>().ass
 ]);
 const WILDCARD_MODULE_CONDITION_SUFFIX = '/*';
 const VAULT_ROOT_PREFIX = '//';
-const DUMMY_FILE_NAME = 'dummy.md';
+const PLACEHOLDER_FILE_NAME = 'placeholder.md';
 const JS_EXTENSION = '.js';
 const ESM_PACKAGE_TYPE = 'module';
 
@@ -943,7 +943,7 @@ export abstract class RequireHandlerComponentBase extends ComponentEx implements
 
   private createEmptyModule(id: string): EmptyModule {
     const loadingModule = {};
-    /* v8 ignore start -- proxy callback is invoked lazily at property access time during circular dependency resolution. */
+    /* v8 ignore start -- proxy callback is invoked on demand at property access time during circular dependency resolution. */
     const emptyModule = new Proxy({}, new CachedModuleProxyHandler(() => this.getCachedModule(id) ?? loadingModule));
     /* v8 ignore stop */
     return emptyModule as EmptyModule;
@@ -1620,7 +1620,7 @@ export abstract class RequireHandlerComponentBase extends ComponentEx implements
     if (parsedLink.isExternal) {
       return ensureNonNullable(parsedLink.encodedUrl);
     }
-    const resolvedFile = this.app.metadataCache.getFirstLinkpathDest(parsedLink.url, join(options?.parentPath ?? '', DUMMY_FILE_NAME));
+    const resolvedFile = this.app.metadataCache.getFirstLinkpathDest(parsedLink.url, join(options?.parentPath ?? '', PLACEHOLDER_FILE_NAME));
     return resolvedFile ?? `${VAULT_ROOT_PREFIX}${parsedLink.url}`;
   }
 

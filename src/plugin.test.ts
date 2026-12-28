@@ -246,7 +246,7 @@ describe('Plugin', () => {
 
     const { registerCommandHandlers } = castTo<PluginPrivateApi>(plugin).commandHandlerComponent;
     expect(registerCommandHandlers).toHaveBeenCalledOnce();
-    // The handlers are built lazily by a factory, so build them here.
+    // The handlers are built on demand by a factory, so build them here.
     const commandHandlerFactory = vi.mocked(registerCommandHandlers).mock.calls[0]?.[0];
     const commandHandlers = commandHandlerFactory?.();
     expect(commandHandlers).toHaveLength(EXPECTED_COMMAND_HANDLER_COUNT);

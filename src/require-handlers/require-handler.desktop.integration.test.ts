@@ -125,7 +125,6 @@ beforeAll(() => {
     [`${SCRIPTS_DIR}/cycle-async-b.mjs`]: 'await requireAsync(\'./cycle-async-a.mjs\'); export const b = true;',
     [`${SCRIPTS_DIR}/cycle-sync-a.cjs`]: 'require(\'./cycle-sync-b.cjs\'); exports.a = true;',
     [`${SCRIPTS_DIR}/cycle-sync-b.cjs`]: 'require(\'./cycle-sync-a.cjs\'); exports.b = true;',
-    [`${SCRIPTS_DIR}/dummy.node`]: new Uint8Array([0x00, 0x01, 0x02, 0x03]),
     [`${SCRIPTS_DIR}/dynamic-target.mjs`]: 'export const dynValue = "dynamic-ok";',
     [`${SCRIPTS_DIR}/import-meta.mjs`]: 'export const url = import.meta.url; export const resolvedPath = import.meta.resolve("./module.cjs");',
     [`${SCRIPTS_DIR}/module.cjs`]: 'exports.value = 42;',
@@ -152,6 +151,7 @@ beforeAll(() => {
     [`${SCRIPTS_DIR}/pkg-esm/package.json`]: JSON.stringify({ name: 'pkg-esm', type: 'module' }),
     [`${SCRIPTS_DIR}/pkg-esm/probe.js`]: 'export const value = \'esm-js-ok\';',
     [`${SCRIPTS_DIR}/relative-parent.cjs`]: 'const child = require(\'./nested/child.cjs\'); exports.childValue = child.child;',
+    [`${SCRIPTS_DIR}/sample.node`]: new Uint8Array([0x00, 0x01, 0x02, 0x03]),
     [`${SCRIPTS_DIR}/slow.mjs`]: `await new Promise((resolve) => setTimeout(resolve, ${String(SLOW_MODULE_DELAY_MILLISECONDS)})); export const invoke = 'full';`,
     [`${SCRIPTS_DIR}/strict-probe.cjs`]: 'exports.isStrict = (function () { return this === undefined; })();',
     [`${SCRIPTS_DIR}/top-level-await.mjs`]: 'const x = await Promise.resolve(99); export { x };'
@@ -1264,7 +1264,7 @@ describe('RequireHandler integration', () => {
         async callback({ directory }) {
           const requireAsync = Reflect.get(window, 'requireAsync') as RequireAsyncFunction;
           try {
-            await requireAsync(`//${directory}/dummy.node`);
+            await requireAsync(`//${directory}/sample.node`);
             return { errorMessage: '' };
           } catch (error: unknown) {
             return { errorMessage: (error as Error).message };
@@ -1284,7 +1284,7 @@ describe('RequireHandler integration', () => {
         callback({ directory }) {
           const requireFunction = Reflect.get(window, 'require') as RequireFunction;
           try {
-            requireFunction(`//${directory}/dummy.node`);
+            requireFunction(`//${directory}/sample.node`);
             return { errorMessage: '' };
           } catch (error: unknown) {
             return { errorMessage: (error as Error).message };
