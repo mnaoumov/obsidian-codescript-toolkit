@@ -6,13 +6,13 @@ Reach Node's standard library from a vault script: read and write files outside 
 ---
 caption: Require Node built-in modules
 ---
-require('fs');
+require('node:fs');
 require('node:path');
 ```
 
 ## Options
 
-Both spellings work — bare (`fs`) and prefixed (`node:fs`). The prefixed form is unambiguous, and cannot be shadowed by an `npm` package of the same name.
+Both spellings work — bare (`fs`) and prefixed (`node:fs`). Write the prefixed one: it is unambiguous, and cannot be shadowed by an `npm` package of the same name.
 
 ## Caveats
 

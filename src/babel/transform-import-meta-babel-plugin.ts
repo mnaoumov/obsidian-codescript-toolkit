@@ -74,9 +74,9 @@ function transformProgram(path: NodePath<Program>): void {
     const urlId = generateUniqueIdentifier({ path, preferredName: URL_MODULE_DEFAULT_IMPORT, reservedIdentifiers });
     const requireFactoryIdentifierName = generateUniqueIdentifier({ path, preferredName: CREATE_REQUIRE_IMPORT, reservedIdentifiers });
 
-    path.node.body.unshift(template.statement.ast(`import ${urlId} from 'url';`));
+    path.node.body.unshift(template.statement.ast(`import ${urlId} from 'node:url';`));
     if (resolveMetas.length > 0) {
-      path.node.body.unshift(template.statement.ast(`import { createRequire as ${requireFactoryIdentifierName} } from 'module';`));
+      path.node.body.unshift(template.statement.ast(`import { createRequire as ${requireFactoryIdentifierName} } from 'node:module';`));
     }
 
     const urlReplacement = template.expression.ast(`${urlId}.pathToFileURL(__filename).toString()`);
