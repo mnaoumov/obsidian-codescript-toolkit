@@ -42,6 +42,8 @@ Hence: any heading that something links to is written kebab-case (`## Migrate-to
 
 `https://mnaoumov.dev/obsidian-codescript-toolkit/` is built from `demo-vault/` by `npm run docs:build` (`buildPluginDocsSite` from `@mnaoumov/obsidian-dev-toolkit/docs-site/plugin-docs-site`, configured in `scripts/docs-site-config.ts`), and deployed by `.github/workflows/build-pages.yml` on each release or a dispatch on `main`. A numbered vault-root note becomes `guides/<slug>/` with its number dropped (`02 Core functions.md` is `guides/core-functions/`), `00 Start.md` is the home page, `README.md` is `guides/demo-vault/`, and a note in a group folder is a page under `vault/<folder slug>/<note slug>/` (`06 Running scripts without a button/37 Invocable scripts.md` is `vault/running-scripts-without-a-button/invocable-scripts/`). Renaming a note or a group folder therefore moves its URL, which the README links to. The generated pages under `docs/src/content/docs/` are gitignored.
 
+**`.github/workflows/ci.yml` runs the gate, then `npm run docs:build`, on every push to `main` and every pull request**, so a documentation page that does not build fails there and not after a release. It calls the toolkit's `obsidian-plugin-ci.yml`.
+
 **The site never publishes anything under `_assets/`**: the generator skips that folder, so an image a note embeds lives in `demo-vault/attachments/` instead, and a link to an `_assets/` fixture renders as plain text there. `codeBlockLanguages` maps the other plugins' block languages (`dataviewjs`, `datacorejs`, `js-engine` and the like) to the language they hold, so the site highlights them. The `docs/*.md` redirect stubs sit outside `docs/src` and are not on the site.
 
 ## The code block names, old and new
