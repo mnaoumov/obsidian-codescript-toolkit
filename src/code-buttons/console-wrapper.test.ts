@@ -260,7 +260,7 @@ describe('ConsoleWrapper', () => {
   });
 
   function createWrapper(el: MockElement, shouldAutoScrollToConsoleMessages: boolean): ConsoleWrapper {
-    const partialResultEl: Partial<HTMLElement> = el as Partial<HTMLElement>;
+    const partialResultEl = el as Partial<HTMLElement>;
     return new ConsoleWrapper({ resultEl: partialResultEl as HTMLElement, shouldAutoScrollToConsoleMessages });
   }
 });

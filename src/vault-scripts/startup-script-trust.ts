@@ -48,7 +48,7 @@ export class StartupScriptTrust {
    * @returns The trusted paths, sorted.
    */
   public getTrustedPaths(): string[] {
-    const stored: unknown = this.app.loadLocalStorage(TRUSTED_STARTUP_SCRIPTS_KEY);
+    const stored = this.app.loadLocalStorage(TRUSTED_STARTUP_SCRIPTS_KEY);
 
     if (!Array.isArray(stored)) {
       return [];
