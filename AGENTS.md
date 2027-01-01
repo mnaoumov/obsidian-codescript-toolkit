@@ -101,6 +101,8 @@ What the copy had and the shared suite does not, dropped on purpose: the `DEMO_N
 
 **Every independent project that should run must be named explicitly in `scripts/test-integration.ts`.** `test`'s `projects` option expands each name to `--project=<name>` and `--project=<name>:*` only, so `integration-tests:desktop` includes its timing variant but does NOT pull in `integration-tests:demo-vault`. Adding an independent group means adding its own `test()` call; forget it and the suite silently never runs. (That is exactly what happened to the demo-vault project: it was absent from the runner and sat inert until 2026-08-09, despite this file claiming it ran.)
 
+**A test that clicks a second button after a first must scroll to that button's own line.** The first click writes into the vault, reading view re-renders and keeps only the sections near the viewport, and an open source panel can fill that viewport. `deprecated-invoke-command-demo` scrolled to one approximate line for both of its buttons and timed out now and then, until it looked up each button's line by its caption.
+
 Known flake: on 2026-08-09 one demo-vault run failed 3 of 43 with CDP `ECONNREFUSED` against the owned instance's port, then passed 43/43 twice in a row (standalone and in the aggregate). It is the only failure seen in that suite, cause not established. Re-run once before investigating — but if it recurs, chase it rather than retrying forever, because this project is now part of `npm run test:integration` and a flake here reddens the whole aggregate.
 
 Integration tests run the built `dist/build` bundle, not `node_modules`: **`npm run build` before running them**, or the suite silently exercises a stale build.

@@ -7,6 +7,8 @@ This release has 1 new feature, 1 fix and 4 documentation changes. 8 maintenance
 ### New
 
 - rename the code blocks to `codescript-toolkit-button` and `codescript-toolkit-script`
+  - `code-button` and `code-script` still work, but the next major version drops them. A notice at startup offers to replace them in your notes and Canvas files, and so does the `Replace old code block names` command. See [Old block names](https://mnaoumov.dev/obsidian-codescript-toolkit/guides/code-buttons/#old-block-names).
+  - a CSS snippet that styles a button by its block must use `.block-language-codescript-toolkit-button` for a block with the new name, instead of `.block-language-code-button`.
 
 ### Fixed
 
