@@ -214,7 +214,7 @@ export class CodeButtonBlockComponent extends ComponentEx {
           break;
         }
         default: {
-          console.error(`Unknown remove after execution mode: ${params.codeButtonContext.config.removeAfterExecution.when as string}`);
+          console.error(`Unknown remove after execution mode: ${String(params.codeButtonContext.config.removeAfterExecution.when)}`);
           break;
         }
       }
