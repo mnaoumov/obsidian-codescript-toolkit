@@ -2,7 +2,7 @@
 
 Require a script through Obsidian's own link syntax. Because it is a real link, Obsidian keeps it pointing at the right file when you rename or move the script — and it behaves like any other link, so you can follow it straight from the note.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require via wikilink (sync)
 ---
@@ -10,7 +10,7 @@ const { vaultRootRelativePath } = require('[[_assets/CodeScriptToolkit/Paths/vau
 vaultRootRelativePath();
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require via wikilink (async)
 ---
@@ -22,7 +22,7 @@ vaultRootRelativePath();
 
 An alias after `|` is accepted and ignored for resolution, so a link you wrote for readability still requires correctly:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require via wikilink with alias (sync)
 ---

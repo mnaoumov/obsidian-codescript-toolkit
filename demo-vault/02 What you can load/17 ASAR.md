@@ -2,7 +2,7 @@
 
 Require files that live *inside* an `.asar` archive as if the archive were an ordinary folder. Electron apps — Obsidian included — ship their code this way, so this is how you reach into one without unpacking it first.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require ASAR
 ---

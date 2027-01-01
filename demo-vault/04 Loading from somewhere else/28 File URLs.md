@@ -2,7 +2,7 @@
 
 Load a script by `file:///` URL — the way to reach a file outside the vault on any desktop OS, including Windows, where the `~` form of [System root path](<../01 Where your code lives/06 System root path.md>) does not apply. Useful for a shared script library you keep in version control next to the rest of your code.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require file URL path
 ---

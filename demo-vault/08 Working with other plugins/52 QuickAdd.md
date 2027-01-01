@@ -6,7 +6,7 @@
 
 `QuickAdd` is not bundled with this demo vault. Install and enable it first:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Install and enable QuickAdd
 ---
@@ -19,7 +19,7 @@ Invoke `QuickAdd: Run QuickAdd` → `RunCodeScriptToolkitFromQuickAdd` command.
 
 ## Run `QuickAdd` from `CodeScript Toolkit`
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Run QuickAdd from CodeScript Toolkit
 ---

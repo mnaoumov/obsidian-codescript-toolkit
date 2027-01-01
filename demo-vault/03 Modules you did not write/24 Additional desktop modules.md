@@ -2,7 +2,7 @@
 
 Obsidian on desktop is an Electron app, and it carries Electron's own modules plus a few packed into `app.asar`. Requiring them lets a script do things the Obsidian API does not expose at all — open a native dialog, read the system clipboard, list installed fonts, read a file's real creation time.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require additional desktop modules
 ---

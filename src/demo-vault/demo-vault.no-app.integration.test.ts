@@ -82,7 +82,7 @@ it('resolves every demo-vault note reference in src to an existing note and head
   expect(brokenReferences).toEqual([]);
 });
 
-// `_assets/` holds code fixtures — `code-script` modules, `Templater` templates, a vendored
+// `_assets/` holds code fixtures — `codescript-toolkit-script` modules, `Templater` templates, a vendored
 // `node_modules` — that are notes only by their extension: they carry no `# H1`, no intro prose,
 // and nothing links to them from `00 Start.md`, so the authoring checks the vault's real notes must
 // Pass do not apply to them. The vault's own `.markdownlint-cli2.jsonc` exempts the same folder with

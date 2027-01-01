@@ -2,7 +2,7 @@
 
 Require a `.json` file and get the parsed object back — no `read` plus `JSON.parse`, no error handling around either. Convenient for configuration, lookup tables, or any data you would rather keep beside your scripts than inline in them.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require JSON files
 ---

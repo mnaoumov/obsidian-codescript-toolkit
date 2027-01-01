@@ -4,7 +4,7 @@ Run code straight from an HTTPS URL — nothing downloaded into your vault, noth
 
 The button below fetches a small module from this repository and runs it.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require URL
 ---

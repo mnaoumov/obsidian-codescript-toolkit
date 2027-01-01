@@ -2,7 +2,7 @@
 
 Returns the list of module names this plugin makes requirable — `obsidian`, `@codemirror/view`, and the rest of [Built-in modules](<./19 Built-in modules.md>). Useful when your script decides at runtime whether a name is a vault file or one of Obsidian's own modules, so you do not have to hard-code a list that goes stale with each Obsidian release.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: 'Require obsidian/specialModuleNames module'
 ---

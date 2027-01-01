@@ -2,7 +2,7 @@
 
 Nearly every Obsidian API call starts from an `App` instance. The old global `app` variable still exists, but it was deprecated in Obsidian 1.3.5 and removed from the public API in 1.6.6 — so relying on it is borrowing against a variable that may disappear. This gives you a supported way to ask for it instead.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: 'Require obsidian/app module'
 ---

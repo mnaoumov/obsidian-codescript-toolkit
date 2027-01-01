@@ -6,7 +6,7 @@
 
 `Modules` is not bundled with this demo vault. Install and enable it first:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Install and enable Modules
 ---
@@ -19,7 +19,7 @@ See [ModulesModule](<../_assets/Modules/ModulesModule.md>).
 
 ## Run `Modules` from `CodeScript Toolkit`
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Run Modules from CodeScript Toolkit
 ---

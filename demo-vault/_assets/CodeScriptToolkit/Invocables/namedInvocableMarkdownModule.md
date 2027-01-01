@@ -4,7 +4,7 @@ codeScriptToolkit:
   isInvocable: true
 ---
 
-```code-script
+```codescript-toolkit-script
 // codeScriptName: namedInvocableMarkdownModule
 export function invoke() {
   const message = 'Named invocable markdown module';

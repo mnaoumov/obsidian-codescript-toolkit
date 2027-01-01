@@ -6,7 +6,7 @@ A `dataviewjs` block is fixed the moment you write it: the question lives in the
 
 `Dataview` is not bundled with this demo vault. Install and enable it first:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Install and enable Dataview
 ---
@@ -17,7 +17,7 @@ await require('/demoSetup.ts').installConfigureEnable(app, 'dataview', { enableD
 
 Each button points the same host note at a different module with a different parameter, then opens it. The answer changes; the view does not.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Ask for the five most recently modified notes
 ---
@@ -25,7 +25,7 @@ const { runQuery } = await requireAsync('/queryDispatcher.ts');
 await runQuery(app, '/QueryModules/recentlyModified.ts', { limit: 5 });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Ask what is in a folder
 ---

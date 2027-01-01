@@ -1,8 +1,8 @@
 # Markdown files
 
-Keep code in a note and require it like a module. The code lives in a ` ```code-script ` block, so the note stays readable, linkable and searchable — you can write the explanation and the implementation in the same place instead of splitting them across a note and a `.js` file.
+Keep code in a note and require it like a module. The code lives in a ` ```codescript-toolkit-script ` block, so the note stays readable, linkable and searchable — you can write the explanation and the implementation in the same place instead of splitting them across a note and a `.js` file.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require Markdown files
 ---
@@ -14,7 +14,7 @@ markdown();
 
 One note can hold several script blocks. The first is the default; any block whose first line is `// codeScriptName: <name>` can be requested by name with `?codeScriptName=<name>`:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require Markdown files with named script block
 ---
@@ -25,12 +25,12 @@ markdownWithNamedScriptBlock();
 The note this loads looks like:
 
 ````markdown
-```code-script
+```codescript-toolkit-script
 export function charlie(): void {
 }
 ```
 
-```code-script
+```codescript-toolkit-script
 // codeScriptName: bravo
 export function delta(): void {
 }
@@ -54,13 +54,17 @@ codeScriptToolkit:
 | `invocableCodeScriptName` | which block to run via [Invoke scripts](<../06 Running scripts without a button/38 Invoke scripts.md>)                        |
 | `isInvocable`             | whether this note appears in the [Invoke scripts](<../06 Running scripts without a button/38 Invoke scripts.md>) command list |
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require Markdown files with default named script block
 ---
 const { markdownWithDefaultNamedScriptBlock } = require('/ModuleTypes/defaultNamedModule.md');
 markdownWithDefaultNamedScriptBlock();
 ```
+
+## The old block name
+
+Before version 16.1.0 this block was called `code-script`. The old name works until the next major version, and the plugin can replace it across your vault: see [Old block names](<../01 Code buttons.md#old-block-names>).
 
 ## Invocable markdown modules
 

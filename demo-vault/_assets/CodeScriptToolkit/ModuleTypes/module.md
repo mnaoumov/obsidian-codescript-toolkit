@@ -1,4 +1,4 @@
-```code-script
+```codescript-toolkit-script
 export function markdown() {
   const message = 'Require markdown';
   new Notice(message);
@@ -6,7 +6,7 @@ export function markdown() {
 }
 ```
 
-```code-script
+```codescript-toolkit-script
 // codeScriptName: namedScriptBlock
 export function markdownWithNamedScriptBlock() {
   const message = 'Require markdown with named script block';

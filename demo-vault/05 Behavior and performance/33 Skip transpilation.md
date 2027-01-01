@@ -8,7 +8,7 @@ The three buttons below load the same bundle and print how long each took.
 >
 > These buttons load the small bundled `module.cjs`, so the timings are close. To see a dramatic difference, point the requires below at a large prebuilt CommonJS bundle (e.g. the UMD build from [Eruda](https://github.com/liriliri/eruda)) — the larger the bundle, the more transpilation costs.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Load WITH transpilation (Babel)
 ---
@@ -17,7 +17,7 @@ await requireAsync('/ModuleTypes/module.cjs', { cacheInvalidationMode: 'always',
 console.log(`With transpilation:    ${Math.round(performance.now() - start)} ms`);
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Load WITHOUT transpilation (raw)
 ---
@@ -26,7 +26,7 @@ await requireAsync('/ModuleTypes/module.cjs', { cacheInvalidationMode: 'always',
 console.log(`Without transpilation: ${Math.round(performance.now() - start)} ms`);
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Load with default auto-detection
 ---

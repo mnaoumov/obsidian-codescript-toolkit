@@ -6,7 +6,7 @@
 
 `JS Engine` is not bundled with this demo vault. Install and enable it first:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Install and enable JS Engine
 ---
@@ -28,7 +28,7 @@ return button;
 
 ## Run `JS Engine` from `CodeScript Toolkit`
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Run JS Engine from CodeScript Toolkit
 ---

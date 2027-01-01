@@ -6,7 +6,7 @@
 
 `Datacore` is not bundled with this demo vault. Install and enable it first:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Install and enable Datacore
 ---
@@ -57,7 +57,7 @@ return <dc.Button onClick={() => {
 
 ## Run `Datacore` from `CodeScript Toolkit`
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Run Datacore from CodeScript Toolkit
 ---

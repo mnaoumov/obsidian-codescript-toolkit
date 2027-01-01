@@ -37,7 +37,7 @@ async function clickButton(caption: string): Promise<ClickButtonResult> {
       function block(): HTMLElement | null {
         return [
           ...(app.workspace.getActiveViewOfType(obsidianModule.MarkdownView)?.containerEl
-            .querySelectorAll<HTMLElement>(':scope .block-language-code-button') ?? [])
+            .querySelectorAll<HTMLElement>(':scope .block-language-codescript-toolkit-button') ?? [])
         ]
           .find((candidate) => candidate.textContent.includes(buttonCaption)) ?? null;
       }
@@ -132,7 +132,7 @@ describe('deprecated invokeCommand demo', () => {
           }
 
           function blockCount(): number {
-            return activeView()?.containerEl.querySelectorAll(':scope .block-language-code-button button.mod-cta').length ?? 0;
+            return activeView()?.containerEl.querySelectorAll(':scope .block-language-codescript-toolkit-button button.mod-cta').length ?? 0;
           }
 
           await app.workspace.openLinkText(notePath.replace(/\.md$/, ''), '', false);

@@ -2,7 +2,7 @@
 
 Everything in this vault is built on three functions the plugin adds to the global scope: `require()`, `requireAsync()` and `requireAsyncWrapper()`. Knowing which to reach for is most of what there is to learn — it decides whether your script also runs on mobile.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: All three, side by side
 ---
