@@ -1,7 +1,7 @@
 {
   "id": "fix-require-modules",
   "name": "CodeScript Toolkit",
-  "version": "16.0.0",
+  "version": "16.1.0",
   "minAppVersion": "1.16.2",
   "description": "Run JavaScript and TypeScript from code buttons in notes, commands, hotkeys and startup scripts, and require vault modules, npm packages and Node built-ins.",
   "author": "mnaoumov",

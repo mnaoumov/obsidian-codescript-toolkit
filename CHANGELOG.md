@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## 16.1.0
+
+This release has 1 new feature, 1 fix and 4 documentation changes. 8 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- rename the code blocks to `codescript-toolkit-button` and `codescript-toolkit-script`
+
+### Fixed
+
+- **scripts:** ignore a per-note setting of the wrong type
+
+### Documentation
+
+- use the new code block names, and say how to move a vault to them
+- add .env.example with every key of .env
+- **changelog:** say what breaks in 16.0.0
+- **agents:** record the minimum version the 16.0.0 release set
+
 ## 16.0.0
 
 This release has 1 breaking change, 1 new feature, 3 fixes, 1 improvement and 4 documentation changes. 6 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
