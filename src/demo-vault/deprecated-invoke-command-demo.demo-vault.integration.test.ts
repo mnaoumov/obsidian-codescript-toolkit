@@ -33,7 +33,7 @@ interface ClickButtonResult {
 
 async function clickButton(caption: string): Promise<ClickButtonResult> {
   return await evalInObsidian({
-    async callback({ app, buttonsLine, caption: buttonCaption, commandId, intervalMs, lib: { waitUntil }, obsidianModule, renderTimeoutMs, timeoutMs }) {
+    async callback({ app, caption: buttonCaption, commandId, intervalMs, lib: { waitUntil }, obsidianModule, renderTimeoutMs, timeoutMs }) {
       function block(): HTMLElement | null {
         return [
           ...(app.workspace.getActiveViewOfType(obsidianModule.MarkdownView)?.containerEl
@@ -47,7 +47,8 @@ async function clickButton(caption: string): Promise<ClickButtonResult> {
       }
 
       // The previous click wrote into the vault, which re-renders the reading view, and reading view keeps
-      // only the sections near the viewport: scroll back to the buttons until this one is rendered again.
+      // only the sections near the viewport: scroll back to this button's own line until it is rendered again.
+      // An approximate line is not enough, because the source panel of the other button can fill the viewport.
       await waitUntil({
         intervalInMilliseconds: intervalMs,
         message: `"${buttonCaption}" to render`,
@@ -55,7 +56,11 @@ async function clickButton(caption: string): Promise<ClickButtonResult> {
           if (findButton()) {
             return true;
           }
-          app.workspace.getActiveViewOfType(obsidianModule.MarkdownView)?.currentMode.applyScroll(buttonsLine);
+          const view = app.workspace.getActiveViewOfType(obsidianModule.MarkdownView);
+          const buttonLine = view?.data.split('\n').findIndex((line) => line.includes(buttonCaption)) ?? -1;
+          if (buttonLine !== -1) {
+            view?.currentMode.applyScroll(buttonLine);
+          }
           return false;
         },
         timeoutInMilliseconds: renderTimeoutMs
@@ -96,7 +101,7 @@ async function clickButton(caption: string): Promise<ClickButtonResult> {
         output: output.slice(-RESULT_TAIL_LENGTH)
       };
     },
-    input: { buttonsLine: BUTTONS_LINE, caption, commandId: COMMAND_ID, intervalMs: POLL_INTERVAL_MS, renderTimeoutMs: RENDER_TIMEOUT_MS, timeoutMs: WAIT_TIMEOUT_MS },
+    input: { caption, commandId: COMMAND_ID, intervalMs: POLL_INTERVAL_MS, renderTimeoutMs: RENDER_TIMEOUT_MS, timeoutMs: WAIT_TIMEOUT_MS },
     vaultPath: vaultPath()
   });
 }
