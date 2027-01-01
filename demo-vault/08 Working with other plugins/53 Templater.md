@@ -6,7 +6,7 @@
 
 `Templater` is not bundled with this demo vault. Install and enable it first:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Install and enable Templater
 ---
@@ -19,7 +19,7 @@ Invoke `Templater: Open insert template modal` → `RunCodeScriptToolkitFromTemp
 
 ## Run `Templater` from `CodeScript Toolkit`
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Run Templater from CodeScript Toolkit
 ---

@@ -6,7 +6,7 @@
 
 `CustomJS` is not bundled with this demo vault. Install and enable it first:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Install and enable CustomJS
 ---
@@ -19,7 +19,7 @@ Invoke `CustomJS: RunCodeScriptToolkitFromCustomJS` command.
 
 ## Run `CustomJS` from `CodeScript Toolkit`
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Run CustomJS from CodeScript Toolkit
 ---

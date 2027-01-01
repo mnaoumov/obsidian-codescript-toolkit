@@ -49,7 +49,7 @@ export class InvocableScriptsFolderTrust {
    * @returns The trusted folder paths, sorted.
    */
   public getTrustedFolders(): string[] {
-    const stored: unknown = this.app.loadLocalStorage(TRUSTED_INVOCABLE_SCRIPTS_FOLDER_KEY);
+    const stored = this.app.loadLocalStorage(TRUSTED_INVOCABLE_SCRIPTS_FOLDER_KEY);
 
     if (typeof stored === 'string') {
       const migrated = stored ? [stored] : [];

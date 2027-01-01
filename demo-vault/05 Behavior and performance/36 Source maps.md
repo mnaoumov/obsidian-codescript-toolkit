@@ -4,7 +4,7 @@ Your TypeScript is transpiled before it runs, so without source maps the debugge
 
 Open `DevTools Console` with `Ctrl/Command + Shift + I`, then click the button: execution stops at the `debugger` statement, in this note's source, where you can inspect `variable` and `anotherVariable`.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Source maps
 ---

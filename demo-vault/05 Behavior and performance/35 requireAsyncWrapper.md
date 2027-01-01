@@ -2,7 +2,7 @@
 
 Some things simply cannot be loaded synchronously — [WebAssembly](<../02 What you can load/16 WebAssembly.md>), [URLs](<../04 Loading from somewhere else/27 URLs.md>), [top-level await](<./30 Top-level await.md>), and most features at all on mobile. But plenty of code you did not write is full of synchronous `require()` calls. `requireAsyncWrapper()` bridges the two: it pre-loads everything asynchronously, then hands your callback a `require` that can resolve it synchronously.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: requireAsyncWrapper
 ---

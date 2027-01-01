@@ -2,7 +2,7 @@
 
 Load a script by the `app://` URL Obsidian itself uses to serve vault files to the renderer. If you already have such a URL in hand — from [`getResourcePath()`](https://docs.obsidian.md/Reference/TypeScript+API/Vault/getResourcePath), or from an embed you are inspecting — you can require it directly instead of converting it back into a vault path.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require resource URLs
 ---

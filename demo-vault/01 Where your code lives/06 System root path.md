@@ -2,7 +2,7 @@
 
 Require a file by its absolute path on Linux or macOS — a shared script library outside the vault, something checked out in `~/code`. A bare leading `/` already means [Root-relative path](<./05 Root-relative path.md>), so prefix the path with `~` to say "the real filesystem root" instead.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require system root path (requires changing code to match your vault's real system path, applicable only on Linux/MacOS)
 ---

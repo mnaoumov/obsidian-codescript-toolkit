@@ -2,7 +2,7 @@
 
 Obsidian ships the modules plugin authors build against — `obsidian` itself, the CodeMirror editor packages, the Lezer parsers — but asking for one from a script normally fails with `Uncaught Error: Cannot find module`. This makes them requirable, so a script in your vault can call exactly the same API a real plugin would: show a `Notice`, read the vault, drive the editor.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require built-in modules
 ---

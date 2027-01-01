@@ -150,7 +150,7 @@ A script whose `buildInvokeCommand()` fails behaves the same way:
 
 `Deprecated/deprecatedInvokeCommand.ts` in this vault fails on purpose: it exports the removed `invokeCommand` object instead of a `buildInvokeCommand()` function. It is kept outside the invocable scripts folder, so nothing registers it — and nothing fails — while you are reading. Copy it in and the plugin registers it like any other script, which is the moment the deprecation is reported:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: 'Add the deliberately broken script'
 ---
@@ -170,7 +170,7 @@ That is the registration half. For the other half, open the [`Command Palette`](
 
 When you have seen enough, take it back out:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: 'Remove the deliberately broken script'
 ---

@@ -2,7 +2,7 @@
 
 Reach Node's standard library from a vault script: read and write files outside the vault with `fs`, join paths with `path`, spawn a process with `child_process`. This is the escape hatch for anything Obsidian's own API deliberately does not cover.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require Node built-in modules
 ---

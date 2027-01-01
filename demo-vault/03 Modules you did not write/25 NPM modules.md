@@ -2,7 +2,7 @@
 
 Use a package from `npm` in a vault script — a date library, a parser, an SDK — by installing it into your scripts root and requiring it by name, exactly as you would in a Node project.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require NPM modules
 ---

@@ -2,7 +2,7 @@
 
 Pass an Obsidian `TFile` straight to `require()` instead of turning it back into a string path. Handy when you already have the file object — from `getActiveFile()`, from a search, from iterating a folder — and want to load it as a module without worrying about how its path needs escaping.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require via TFile (sync)
 ---
@@ -11,7 +11,7 @@ const { vaultRootRelativePath } = require(file);
 vaultRootRelativePath();
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require via TFile (async)
 ---

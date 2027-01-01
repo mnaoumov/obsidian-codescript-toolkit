@@ -2,7 +2,7 @@
 
 Address a script from your scripts root with a leading `/`, instead of counting `../../..` hops from whichever note you happen to be in. Move the note later and the require still resolves.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require root-relative path
 ---

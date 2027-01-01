@@ -11,7 +11,7 @@
     // demonstrating the syntax without a suppression comment.
     "MD052": false
   },
-  // `_assets/` holds code fixtures, not documentation: `code-script` modules,
+  // `_assets/` holds code fixtures, not documentation: `codescript-toolkit-script` modules,
   // Templater templates, and a vendored `node_modules`. They are notes only by
   // file extension and have no headings, so `MD041` does not apply to them.
   "ignores": [

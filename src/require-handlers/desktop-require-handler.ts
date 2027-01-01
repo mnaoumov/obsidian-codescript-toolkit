@@ -229,7 +229,7 @@ ${this.getRequireAsyncAdvice(path)}`);
         throw new Error(`Cannot require synchronously from URL. ${this.getRequireAsyncAdvice(id)}`);
       }
       default: {
-        throw new Error(`Unknown type: '${type as string}'.`);
+        throw new Error(`Unknown type: '${String(type)}'.`);
       }
     }
   }
@@ -348,7 +348,7 @@ ${this.getRequireAsyncAdvice(path)}`);
           break;
         }
         default: {
-          throw new Error(`Unknown type: '${resolvedType as string}'.`);
+          throw new Error(`Unknown type: '${String(resolvedType)}'.`);
         }
       }
     }
@@ -556,6 +556,7 @@ ${this.getRequireAsyncAdvice(path)}`;
         return this.requireWasm(path);
       }
       default: {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-never -- The switch is exhaustive, so the type is `never` here, but a value outside the enum can still arrive at runtime.
         throw new Error(`Unknown module type: '${moduleType as string}'.`);
       }
     }

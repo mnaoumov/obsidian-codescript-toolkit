@@ -23,7 +23,7 @@ Run JavaScript and TypeScript from code buttons in notes, commands, hotkeys and 
 2. Paste this block into a note, switch to Reading view, and click **Count my notes**. The script's last expression appears under the button.
 
    ````markdown
-   ```code-button
+   ```codescript-toolkit-button
    ---
    caption: Count my notes
    ---
@@ -41,7 +41,7 @@ The documentation is an interactive demo vault, with a button beside every examp
 
 ### Code buttons
 
-A ` ```code-button ` block turns its JavaScript or TypeScript into a button in Reading view, and its output appears under it. The script lives in the note that explains it, so it is versioned and synced with the note. A button can have a caption, run on its own when the note opens, or show its source beside it.
+A ` ```codescript-toolkit-button ` block turns its JavaScript or TypeScript into a button in Reading view, and its output appears under it. The script lives in the note that explains it, so it is versioned and synced with the note. A button can have a caption, run on its own when the note opens, or show its source beside it.
 
 <!-- markdownlint-disable MD033 -->
 

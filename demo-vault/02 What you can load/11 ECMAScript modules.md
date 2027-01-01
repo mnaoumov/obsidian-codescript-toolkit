@@ -2,7 +2,7 @@
 
 Modern JavaScript is written with `import`/`export`, but Obsidian's built-in `require()` only understands the older CommonJS format and refuses ES modules outright: `require() of ES Module ... not supported`. This runs both, so you can write scripts the way the rest of the JavaScript world does — and mix the two freely.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require ECMAScript modules
 ---
@@ -23,7 +23,7 @@ jsAsMjs();
 
 The `import` form works too, and reads better for it. Both buttons load the same four modules:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Import ECMAScript modules
 ---

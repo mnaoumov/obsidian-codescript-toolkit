@@ -4,7 +4,7 @@ Modules are cached so repeated requires are fast, but the cache is invalidated w
 
 Click the first button, then the second, and compare the output: the four modules differ in how aggressively they re-check for changes.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Smart caching (first click)
 ---
@@ -19,7 +19,7 @@ cacheInvalidationModeWhenPossible();
 cacheInvalidationModeWhenPossibleWithQueryString();
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Smart caching (second click)
 ---

@@ -2,7 +2,7 @@
 
 The same idea as [Wikilinks](<./09 Wikilinks.md>), for vaults configured to use markdown-style links: `require()` accepts a full markdown link and loads what it points at. Rename the script and Obsidian rewrites the link for you, so the require does not rot.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require via markdown link (sync)
 ---
@@ -10,7 +10,7 @@ const { vaultRootRelativePath } = require('[Script](_assets/CodeScriptToolkit/Pa
 vaultRootRelativePath();
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require via markdown link (async)
 ---
@@ -22,7 +22,7 @@ vaultRootRelativePath();
 
 Angle brackets around the target are accepted — which is what Obsidian writes when the path contains spaces:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require via markdown link with angle brackets (sync)
 ---

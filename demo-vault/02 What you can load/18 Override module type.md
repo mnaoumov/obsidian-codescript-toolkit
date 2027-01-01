@@ -2,7 +2,7 @@
 
 Normally the file extension decides how a file is loaded. When the extension lies — a JavaScript file saved as `.txt`, a JSON payload with a vendor-specific suffix, a downloaded file with no extension at all — tell the loader what it really is with `moduleType`.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Override module type
 ---

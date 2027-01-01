@@ -1459,7 +1459,7 @@ describe('RequireHandlerComponentBase', () => {
       const mockExports = { syncCached: true };
       handler.exposeInitModuleAndAddToCache('/vault/sync-mod', () => mockExports);
 
-      const result: unknown = windowCustomRequire('//sync-mod', { cacheInvalidationMode: CacheInvalidationMode.Never });
+      const result = windowCustomRequire('//sync-mod', { cacheInvalidationMode: CacheInvalidationMode.Never });
       expect(result).toEqual(expect.objectContaining({ syncCached: true }));
     });
 
@@ -1481,7 +1481,7 @@ describe('RequireHandlerComponentBase', () => {
       mockCacheEntry.exports = { circular: true };
       handler.exposeModulesCache()['/vault/circular-sync'] = mockCacheEntry;
 
-      const result: unknown = windowCustomRequire('//circular-sync', { parentPath: '/vault/caller.js' });
+      const result = windowCustomRequire('//circular-sync', { parentPath: '/vault/caller.js' });
       expect(consoleWarnSpy).toHaveBeenCalledExactlyOnceWith(
         'Module \'/vault/circular-sync\' is required from \'/vault/caller.js\' while it is still loading. Its partially initialized exports are returned.'
       );
@@ -1507,7 +1507,7 @@ describe('RequireHandlerComponentBase', () => {
       handler.mockCanRequireNonCached.mockReturnValue(false);
       handler.exposeInitModuleAndAddToCache('/vault/possible-mod', () => ({ possible: true }));
 
-      const result: unknown = windowCustomRequire('//possible-mod', {
+      const result = windowCustomRequire('//possible-mod', {
         cacheInvalidationMode: CacheInvalidationMode.WhenPossible
       });
       expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('cannot be invalidated synchronously'));
@@ -1519,7 +1519,7 @@ describe('RequireHandlerComponentBase', () => {
       const cachedExports = { querySync: true };
       handler.exposeInitModuleAndAddToCache('/vault/q-mod?v=1', () => cachedExports);
 
-      const result: unknown = windowCustomRequire('//q-mod?v=1', {
+      const result = windowCustomRequire('//q-mod?v=1', {
         cacheInvalidationMode: CacheInvalidationMode.WhenPossible
       });
       expect(result).toEqual(expect.objectContaining({ querySync: true }));
@@ -1564,7 +1564,7 @@ describe('RequireHandlerComponentBase', () => {
       handler.mockCanRequireNonCached.mockReturnValue(true);
 
       const requireFunction = handler.exposeRequireEx() as (id: OriginalTFile) => unknown;
-      const result: unknown = requireFunction(file);
+      const result = requireFunction(file);
       expect(result).toEqual(expect.objectContaining({ fileSync: true }));
     });
 
@@ -1580,8 +1580,8 @@ describe('RequireHandlerComponentBase', () => {
       handler.mockCanRequireNonCached.mockReturnValue(true);
 
       const requireFunction = handler.exposeRequireEx() as (id: OriginalTFile, options?: Partial<RequireOptions>) => unknown;
-      const result1: unknown = requireFunction(file, { cacheInvalidationMode: CacheInvalidationMode.Always });
-      const result2: unknown = requireFunction(file, { cacheInvalidationMode: CacheInvalidationMode.Always });
+      const result1 = requireFunction(file, { cacheInvalidationMode: CacheInvalidationMode.Always });
+      const result2 = requireFunction(file, { cacheInvalidationMode: CacheInvalidationMode.Always });
       expect(result1).toEqual(expect.objectContaining({ version: 1 }));
       expect(result2).toEqual(expect.objectContaining({ version: 2 }));
     });
@@ -1758,7 +1758,7 @@ describe('RequireHandlerComponentBase', () => {
       handler.mockRequireNonCached.mockReturnValue({ fresh: true });
       handler.exposeInitModuleAndAddToCache('/vault/fresh-mod.js', () => ({ stale: true }));
 
-      const result: unknown = windowCustomRequire('//fresh-mod.js', {
+      const result = windowCustomRequire('//fresh-mod.js', {
         cacheInvalidationMode: CacheInvalidationMode.Always
       });
       expect(handler.mockRequireNonCached).toHaveBeenCalled();
@@ -1770,7 +1770,7 @@ describe('RequireHandlerComponentBase', () => {
       handler.mockRequireNonCached.mockReturnValue({ refreshed: true });
       handler.exposeInitModuleAndAddToCache('/vault/refresh-mod.js', () => ({ old: true }));
 
-      const result: unknown = windowCustomRequire('//refresh-mod.js', {
+      const result = windowCustomRequire('//refresh-mod.js', {
         cacheInvalidationMode: CacheInvalidationMode.WhenPossible
       });
       expect(handler.mockRequireNonCached).toHaveBeenCalled();

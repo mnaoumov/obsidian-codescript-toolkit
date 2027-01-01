@@ -2,7 +2,7 @@
 
 Address a file from the vault root with a leading `//`, whatever the plugin's modules root is set to. Use it when a script needs something that is genuinely vault content — an attachment, a note, a data file — rather than part of your script library.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require vault-root-relative path
 ---

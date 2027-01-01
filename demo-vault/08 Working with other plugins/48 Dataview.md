@@ -6,7 +6,7 @@ A `dataviewjs` block can `require()` your own modules, so query logic you keep r
 
 `Dataview` is not bundled with this demo vault. Install and enable it first:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Install and enable Dataview
 ---
@@ -33,7 +33,7 @@ button.addEventListener('click', () => {
 
 ## Run `Dataview` from `CodeScript Toolkit`
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Run Dataview from CodeScript Toolkit
 ---

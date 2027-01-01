@@ -5,7 +5,7 @@ Every [code button](<../01 Code buttons.md>) can be configured by a YAML block a
 Here is the full config, with the defaults it would have anyway:
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 ---
 caption: (no caption)
 css: ""
@@ -41,7 +41,7 @@ What the button says. Without it, the button reads `(no caption)`.
 Styles the button itself, before anyone clicks it — same syntax as an HTML `style` attribute. Useful for making one button in a note stand out, or toning a destructive one down.
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 ---
 caption: Click me
 css: "color: red; margin-top: 10px"
@@ -50,7 +50,7 @@ new Notice('Clicked');
 ```
 ````
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Click me
 css: "color: red; margin-top: 10px"
@@ -64,7 +64,7 @@ new Notice('Clicked');
 Adds your own CSS classes to the button, so a [CSS snippet](https://help.obsidian.md/snippets) can style every button of a kind at once instead of repeating `css` on each. Takes one space-separated string or a list.
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 ---
 caption: Click me
 cssClasses: my-button my-other-button
@@ -76,7 +76,7 @@ new Notice('Clicked');
 The list form reads better past a class or two:
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 ---
 caption: Click me
 cssClasses:
@@ -92,7 +92,7 @@ new Notice('Clicked');
 A raw button renders only what your code puts on the page — no button, no console output, no system messages.
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 ---
 isRaw: true
 ---
@@ -117,7 +117,7 @@ shouldWrapConsole: false
 Deletes the block from the note once it has run — for scripts meant to be used once. `when` is `always`, `never`, `onSuccess` or `onError`; `shouldKeepGap` decides whether the blank line stays behind.
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 ---
 removeAfterExecution:
   shouldKeepGap: false
@@ -132,7 +132,7 @@ removeAfterExecution:
 Code blocks echo the last evaluated expression, the way a REPL such as [`DevTools Console`][DevTools Console] does.
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 ---
 shouldAutoOutput: true # default
 ---
@@ -145,7 +145,7 @@ shouldAutoOutput: true # default
 A last expression that is a `Promise` is awaited first, so the panel shows what it settles to rather than the `Promise` object itself. A button ending with `app.vault.read(file);` prints the file's content, and one ending with a `Promise` that rejects fails with that error. The button keeps running until that `Promise` settles.
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 Promise.resolve(42); // the panel shows `42`
 ```
 ````
@@ -153,7 +153,7 @@ Promise.resolve(42); // the panel shows `42`
 Set it to `false` to keep the panel to what you print explicitly.
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 ---
 shouldAutoOutput: false
 ---
@@ -168,7 +168,7 @@ shouldAutoOutput: false
 Auto output skips a last expression that evaluates to `undefined`, so a button ending with a call that returns nothing — `await doSomething();`, or a closing `console.log()` — does not print a bare `undefined` under its own output.
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 ---
 shouldAutoOutputUndefined: false # default
 ---
@@ -179,7 +179,7 @@ console.log('Done'); // the panel shows `Done` only
 Set it to `true` to echo `undefined` too, exactly as the [`DevTools Console`][DevTools Console] does. It has no effect while `shouldAutoOutput` is `false`.
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 ---
 shouldAutoOutputUndefined: true
 ---
@@ -192,7 +192,7 @@ console.log('Done'); // the panel shows `Done`, then `undefined`
 Runs the block as soon as the note is rendered in `Reading mode` / `Live Preview`, instead of waiting for a click.
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 ---
 shouldAutoRun: true
 ---
@@ -207,7 +207,7 @@ As messages land in the results panel, the panel scrolls itself into view so the
 Set it to `false` on any button that runs itself, and opening the note leaves you at the top.
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 ---
 caption: Button that runs itself quietly
 shouldAutoRun: true
@@ -230,7 +230,7 @@ Whether the *⏳ Executing…* / *✅ Executed successfully* banners appear in t
 Code blocks intercept `console.debug()`, `console.error()`, `console.info()`, `console.log()` and `console.warn()`, and show them in the results panel instead of only in DevTools.
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 ---
 shouldWrapConsole: true # default
 ---
@@ -247,7 +247,7 @@ console.warn('warn message');
 Set it to `false` to leave `console` alone and send output back to DevTools.
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 ---
 shouldWrapConsole: false
 ---
@@ -260,7 +260,7 @@ shouldWrapConsole: false
 In Reading view a code button shows only a button — the code that makes it work is invisible, which is fine for a script you wrote and unhelpful for one you are trying to learn from. `sourceVisibility` adds a `</>` toggle beside the button that reveals the source, syntax-highlighted.
 
 ````markdown
-```code-button
+```codescript-toolkit-button
 ---
 caption: Show me the code
 sourceVisibility: collapsed
@@ -270,7 +270,7 @@ sourceVisibility: collapsed
 ```
 ````
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Show me the code
 sourceVisibility: collapsed

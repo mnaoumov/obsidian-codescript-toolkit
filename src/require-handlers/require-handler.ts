@@ -1076,7 +1076,7 @@ export abstract class RequireHandlerComponentBase extends ComponentEx implements
         }
         /* v8 ignore start -- defensive default case: all ResolvedType values are handled above. */
         default: {
-          throw new Error(`Unknown resolvedType: '${resolvedType as string}'.`);
+          throw new Error(`Unknown resolvedType: '${String(resolvedType)}'.`);
         }
           /* v8 ignore stop */
       }
@@ -1524,7 +1524,7 @@ export abstract class RequireHandlerComponentBase extends ComponentEx implements
       }
       /* v8 ignore start -- defensive default case: all ResolvedType values are handled above. */
       default: {
-        throw new Error(`Unknown resolvedType: '${type as string}'.`);
+        throw new Error(`Unknown resolvedType: '${String(type)}'.`);
       }
         /* v8 ignore stop */
     }
@@ -1571,6 +1571,7 @@ export abstract class RequireHandlerComponentBase extends ComponentEx implements
         return this.requireWasmAsync(path);
       }
       default: {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-never -- The switch is exhaustive, so the type is `never` here, but a value outside the enum can still arrive at runtime.
         throw new Error(`Unknown module type: '${moduleType as string}'.`);
       }
     }
@@ -1597,6 +1598,7 @@ export abstract class RequireHandlerComponentBase extends ComponentEx implements
         return this.requireWasmAsync(url, response.arrayBuffer);
       }
       default: {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-never -- The switch is exhaustive, so the type is `never` here, but a value outside the enum can still arrive at runtime.
         throw new Error(`Unknown module type: '${moduleType as string}'.`);
       }
     }

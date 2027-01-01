@@ -2,7 +2,7 @@
 
 Use `await` at the top level of a module — no wrapping everything in an `async function main()` just to call one asynchronous thing. A module can fetch its configuration, open a connection, or read a file before it exports anything.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require top-level await
 ---

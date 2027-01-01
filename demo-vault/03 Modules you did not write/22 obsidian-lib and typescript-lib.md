@@ -2,7 +2,7 @@
 
 [`@mnaoumov/obsidian-lib`](https://github.com/mnaoumov/obsidian-lib/) is a library of helpers written for Obsidian plugin development — modal dialogs, properties and metadata-cache handling, community plugin management. [`@mnaoumov/typescript-lib`](https://github.com/mnaoumov/typescript-lib/) holds the helpers that have nothing to do with Obsidian — async utilities, paths, strings. Both ship inside the plugin, so a script can require them without a `node_modules` folder: the button below opens a real Obsidian alert dialog in three lines.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: 'Require @mnaoumov/obsidian-lib module'
 ---

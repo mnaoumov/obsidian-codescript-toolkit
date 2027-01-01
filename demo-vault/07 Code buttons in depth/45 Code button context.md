@@ -6,7 +6,7 @@ While a [code button](<../01 Code buttons.md>) runs, a variable called `codeButt
 
 The button element itself, so running code can change the button that started it: relabel it, disable it while the work is in flight, or style it by what just happened. [`css` and `cssClasses`](<./44 Code button config.md>) set its appearance up front; this changes it afterwards.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Click me
 ---
@@ -27,7 +27,7 @@ It is `null` for an [`isRaw`](<./44 Code button config.md>) button, which render
 
 The element wrapping the results panel — yours to draw into. Build a form, a table, a set of buttons.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Container
 ---
@@ -38,7 +38,7 @@ codeButtonContext.container.createEl('button', { text: 'Container' });
 
 Renders markdown into the results panel, with Obsidian's own renderer — so links, callouts, and embeds all behave.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: renderMarkdown
 ---
@@ -49,7 +49,7 @@ codeButtonContext.renderMarkdown('**hello**');
 
 Loads a class you wrote in this note as a real Obsidian plugin: commands, ribbon icons, event handlers, settings. It is the shortest path from plugin idea to running plugin, without leaving Obsidian.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: registerTempPlugin
 ---
@@ -87,7 +87,7 @@ It returns the loaded plugin instance, or `null` if loading failed. The optional
 
 Looks a registered temp plugin back up, by class or class name, so one button can talk to what another registered.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: getTempPlugin
 ---
@@ -99,28 +99,28 @@ new Notice(`Temp plugin: ${tempPlugin ? 'found' : 'not found'}`);
 
 Four functions let a button rewrite its own surroundings — which is how a button can record its result into the note, or replace itself with what it produced.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: insertBeforeCodeButtonBlock
 ---
 await codeButtonContext.insertBeforeCodeButtonBlock({ markdown: '**bravo**' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: insertAfterCodeButtonBlock
 ---
 await codeButtonContext.insertAfterCodeButtonBlock({ markdown: '**alpha**' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: removeCodeButtonBlock
 ---
 await codeButtonContext.removeCodeButtonBlock();
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: replaceCodeButtonBlock
 ---

@@ -4,7 +4,7 @@ Split your code across files and require one from another the way you would in a
 
 The path is relative to **this note**, wherever it sits. This note lives one folder down from the vault root, so it reaches the scripts folder with `../_assets/…`; a note at the root would write `./_assets/…` for the same file. Move a note and its relative requires move with it — which is exactly why they have to be re-based when it does.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require relative path
 ---
@@ -16,7 +16,7 @@ relativePath();
 
 Relative to *what*? Normally the current script or note, detected automatically. When detection cannot work — the code came from a URL, a string, or a context with no file of its own — say so explicitly with `parentPath`:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require relative path with custom parent path
 ---

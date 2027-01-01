@@ -4,7 +4,7 @@ This plugin's own API, requirable from any script. Its main job is temporary plu
 
 The same functions are available inside a code button as [`codeButtonContext`](<../07 Code buttons in depth/45 Code button context.md>); this module is how you reach them from a `.js`/`.ts` file instead.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: 'registerTempPlugin from codescript-toolkit'
 ---
@@ -28,7 +28,7 @@ await registerTempPlugin({ tempPluginClass: RequireCodescriptToolkitModulePlugin
 
 Looks a registered temp plugin back up, by class or by class name — so a second button can talk to the plugin the first one registered.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: 'getTempPlugin from codescript-toolkit'
 ---
@@ -42,7 +42,7 @@ new Notice(`Temp plugin: ${plugin ? 'found' : 'not found'}`);
 
 Unloads it again. Temp plugins are also unloaded automatically when `CodeScript Toolkit` itself unloads, so nothing survives a restart.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: 'unregisterTempPlugin from codescript-toolkit'
 ---

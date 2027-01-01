@@ -2,7 +2,7 @@
 
 Write your vault scripts in TypeScript and require them directly — no build step, no watcher, no `dist/` folder. Types are stripped on load, so you get editor autocomplete and type-checking in your IDE while Obsidian runs plain JavaScript.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Require TypeScript modules
 ---
@@ -19,7 +19,7 @@ const { tsAsMts } = require('/ModuleTypes/moduleAsMts.ts');
 tsAsMts();
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Import TypeScript modules
 ---

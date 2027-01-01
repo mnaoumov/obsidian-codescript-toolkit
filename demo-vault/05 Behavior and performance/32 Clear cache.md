@@ -4,7 +4,7 @@
 
 Click the first button, then the second: the module is cached with `never`, so both print the same thing.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Smart caching (first click)
 ---
@@ -13,7 +13,7 @@ const { cacheInvalidationModeNever } = await requireAsync('/Behavior/cacheInvali
 cacheInvalidationModeNever();
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Smart caching (second click)
 ---
@@ -24,7 +24,7 @@ cacheInvalidationModeNever();
 
 Now invoke the `CodeScript Toolkit: Clear cache` command, and click the third button — the module is loaded again from disk.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Smart caching (third click)
 ---
